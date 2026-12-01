@@ -1,9 +1,23 @@
 import "./globals.css";
 import AppShell from "../components/AppShell";
+import ServiceWorkerRegistration from "../components/ServiceWorkerRegistration";
 
 export const metadata = {
   title: "HousingFinder",
   description: "Find housing, compare homes, and request viewings.",
+  applicationName: "HousingFinder",
+  appleWebApp: {
+    capable: true,
+    title: "HousingFinder",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#111315" },
+  ],
 };
 
 export default function RootLayout({ children }) {
@@ -16,6 +30,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <AppShell>{children}</AppShell>
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );
