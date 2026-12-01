@@ -7,6 +7,7 @@ import AuthLayout from "../components/AuthLayout";
 import { AuthField, AuthPasswordField, AuthNotice, AuthSubmit } from "../components/AuthControls";
 import { requireSupabase } from "../lib/supabase";
 import { useLocale } from "../lib/i18n/LocaleContext";
+import { safeNextPath } from "../lib/loginRedirect";
 
 export default function LoginPage() {
   const { t } = useLocale();
@@ -25,7 +26,10 @@ export default function LoginPage() {
       const { data, error: authError } = await client.auth.signInWithPassword({ email: form.get("email"), password: form.get("password") });
       if (authError) throw authError;
       const { data: profile } = await client.from("profiles").select("role").eq("id", data.user.id).single();
-      router.push(profile?.role === "landlord" ? "/landlord" : profile?.role === "admin" ? "/admin" : "/");
+      // Return to where sign-in was requested (?next=), for any role, but only
+      // to a same-origin relative path.
+      const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+      router.push(next ?? (profile?.role === "landlord" ? "/landlord" : profile?.role === "admin" ? "/admin" : "/"));
       router.refresh();
     } catch (cause) {
       setError(cause.message);

@@ -40,14 +40,21 @@ export default function LandlordVerificationSection() {
       const client = requireSupabase();
       const { data: { user } } = await client.auth.getUser();
       if (!user) throw new Error(t("verification.signInLandlordFirst"));
-      const path = `${user.id}/${crypto.randomUUID()}.${file.name.split(".").pop().toLowerCase()}`;
+      const extension = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" }[file.type];
+      const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
       const { error: uploadError } = await client.storage.from("verification-documents").upload(path, file, { contentType: file.type });
       if (uploadError) throw uploadError;
       const { error: saveError } = await client.from("verification_requests").insert({ landlord_id: user.id, full_name: String(form.get("full_name")).trim(), phone: String(form.get("phone")).trim(), document_path: path });
-      if (saveError) throw saveError;
+      if (saveError) {
+        // Don't leave an identity document in storage without a request pointing to it.
+        await client.storage.from("verification-documents").remove([path]);
+        throw saveError.code === "23505" ? new Error(t("verification.alreadyPending")) : saveError;
+      }
       formElement.reset(); setFile(null); refresh();
     } catch (cause) { setError(cause.message); } finally { setBusy(false); }
   }
+  // A new request is only needed when none is waiting for review and none has been approved.
+  const current = requests.find(request => request.status === "pending") ?? requests.find(request => request.status === "approved");
   return <section id="verification" aria-labelledby="identity-verification-title" className="scroll-mt-24 pt-2 pb-6">
     <h2 id="identity-verification-title">
       <button type="button" aria-expanded={expanded} aria-controls="identity-verification-content" onClick={() => setExpanded(value => !value)} className="flex min-h-12 w-full items-center gap-3 rounded-lg text-left text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
@@ -62,7 +69,7 @@ export default function LandlordVerificationSection() {
     <div id="identity-verification-content" hidden={!expanded}>
     <p className="mt-4 text-sm text-muted">{t("verification.visibilityNote")}</p>
     {requests.length > 0 && <div className="mt-6">{requests.map((request) => <div key={request.id} className="flex flex-wrap justify-between gap-2 py-4"><span className="text-sm text-muted">{t("verification.submitted", { date: new Date(request.created_at).toLocaleDateString() })}</span><strong className="text-sm font-medium text-ink">{t(`common.verificationStatus.${request.status}`)}</strong></div>)}</div>}
-    <form onSubmit={submit} className="mt-6 grid gap-5">
+    {current ? <p role="status" className="mt-6 text-sm leading-6 text-muted">{t(current.status === "pending" ? "verification.pendingNote" : "verification.approvedNote")}</p> : <form onSubmit={submit} className="mt-6 grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-base font-semibold text-ink">{t("verification.submitDocument")}</h3>
         <button
@@ -105,7 +112,7 @@ export default function LandlordVerificationSection() {
       </div>
       {error && <p role="alert" className="text-sm text-accent">{error}</p>}
       <button disabled={busy} className={`${primaryButtonClassName} min-h-12`}>{busy ? t("verification.submitting") : t("verification.submitForReview")}</button>
-    </form>
+    </form>}
     </div>
   </section>;
 }

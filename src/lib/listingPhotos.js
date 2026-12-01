@@ -11,3 +11,15 @@ export function validateListingPhotos(files, existingCount = 0) {
   }
   return '';
 }
+
+// Deletes a listing and then its photos from storage. Photo cleanup is best effort:
+// the listing is already gone, so a storage error must not be reported as a failed delete.
+export async function deleteListingWithPhotos(client, listingId) {
+  const { data, error } = await client.from('listings').delete().eq('id', listingId).select('image_path,image_paths');
+  if (error) throw error;
+  const paths = [...new Set((data ?? []).flatMap(listingPhotos))];
+  if (paths.length) {
+    const { error: storageError } = await client.storage.from('listing-images').remove(paths);
+    if (storageError) console.warn('Listing photos were not removed:', storageError.message);
+  }
+}

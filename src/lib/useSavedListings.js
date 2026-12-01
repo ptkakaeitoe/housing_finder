@@ -1,25 +1,56 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 
 // Tracks the current student's saved listing ids so cards can show a filled
-// heart without each one querying Supabase separately.
+// heart without each one querying Supabase separately. Reloads when the
+// signed-in user changes, and exposes the account role so callers can hide
+// saving from landlords/admins (who have no Saved page).
 export function useSavedListings() {
-  const [savedIds, setSavedIds] = useState(new Set());
+  const [savedIds, setSavedIds] = useState(() => new Set());
   const [userId, setUserId] = useState(null);
-  const [ready, setReady] = useState(false);
+  const [role, setRole] = useState(null);
+  const [ready, setReady] = useState(!supabase);
+  const [error, setError] = useState("");
+  const [reloadToken, setReloadToken] = useState(0);
+  const loadedFor = useRef(undefined);
 
   useEffect(() => {
-    if (!supabase) { setReady(true); return; }
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
+    if (!supabase) return;
+    let active = true;
+    let sequence = 0;
+
+    async function load(user) {
+      const run = ++sequence;
+      loadedFor.current = user?.id ?? null;
       setUserId(user?.id ?? null);
-      if (!user) { setReady(true); return; }
-      const { data } = await supabase.from("saved_listings").select("listing_id").eq("student_id", user.id);
-      setSavedIds(new Set((data ?? []).map((row) => row.listing_id)));
+      setError("");
+      if (!user) { setSavedIds(new Set()); setRole(null); setReady(true); return; }
+      setReady(false);
+      const [profile, saved] = await Promise.all([
+        supabase.from("profiles").select("role").eq("id", user.id).single(),
+        supabase.from("saved_listings").select("listing_id").eq("student_id", user.id),
+      ]);
+      if (!active || run !== sequence) return;
+      setRole(profile.data?.role ?? "student");
+      if (saved.error) setError(saved.error.message);
+      else setSavedIds(new Set((saved.data ?? []).map((row) => row.listing_id)));
       setReady(true);
+    }
+
+    supabase.auth.getUser().then(({ data: { user } }) => { if (active) load(user); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
+      const user = session?.user ?? null;
+      if (event !== "USER_UPDATED" && (user?.id ?? null) === loadedFor.current) return;
+      // Supabase advises against awaiting its calls inside this callback.
+      setTimeout(() => { if (active) load(user); }, 0);
     });
-  }, []);
+    return () => { active = false; subscription.unsubscribe(); };
+  }, [reloadToken]);
+
+  const reload = useCallback(() => setReloadToken((token) => token + 1), []);
 
   const toggle = useCallback(async (listingId) => {
     if (!supabase || !userId) return;
@@ -32,13 +63,27 @@ export function useSavedListings() {
     const query = wasSaved
       ? supabase.from("saved_listings").delete().eq("listing_id", listingId).eq("student_id", userId)
       : supabase.from("saved_listings").insert({ listing_id: listingId, student_id: userId });
-    const { error } = await query;
-    if (error) setSavedIds((prev) => {
-      const next = new Set(prev);
-      wasSaved ? next.add(listingId) : next.delete(listingId);
-      return next;
-    });
+    const { error: saveError } = await query;
+    if (saveError) {
+      setError(saveError.message);
+      setSavedIds((prev) => {
+        const next = new Set(prev);
+        wasSaved ? next.add(listingId) : next.delete(listingId);
+        return next;
+      });
+    }
   }, [savedIds, userId]);
 
-  return { savedIds, toggle, ready, userId, signedIn: Boolean(userId) };
+  return {
+    savedIds,
+    toggle,
+    ready,
+    userId,
+    role,
+    error,
+    reload,
+    signedIn: Boolean(userId),
+    // Visitors (prompted to sign in) and students can save; landlords/admins can't.
+    canSave: ready && (!userId || role === "student"),
+  };
 }

@@ -26,9 +26,14 @@ export default function LandlordAppointmentsPage() {
     finally { setLoading(false); }
   }
   useEffect(() => { refresh(); }, []);
+  const [busyId, setBusyId] = useState(null);
   async function setStatus(id, status) {
-    const { error: updateError } = await supabase.rpc("set_viewing_status", { request_id: id, next_status: status });
-    if (updateError) setError(updateError.message); else { window.dispatchEvent(new Event("viewing-requests-changed")); refresh(); }
+    if (busyId) return;
+    setBusyId(id); setError("");
+    try {
+      const { error: updateError } = await supabase.rpc("set_viewing_status", { request_id: id, next_status: status });
+      if (updateError) setError(updateError.message); else { window.dispatchEvent(new Event("viewing-requests-changed")); await refresh(); }
+    } finally { setBusyId(null); }
   }
   return <main className={publicPageClassName}>
     <h1 className={publicPageHeadingClassName}>{t("landlordAppointments.heading")}</h1>
@@ -36,8 +41,8 @@ export default function LandlordAppointmentsPage() {
     {loading ? <p role="status" className="mt-10 text-sm text-muted">{t("appointments.loading")}</p>
     : requests.length ? <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{requests.map((request) => <ViewingRequestCard key={request.id} request={request}>
       {request.status === "pending" && <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={() => setStatus(request.id, "accepted")} className={primaryButtonClassName}>{t("landlordAppointments.accept")}</button>
-        <button type="button" onClick={() => setStatus(request.id, "declined")} className={secondaryButtonClassName}>{t("landlordAppointments.decline")}</button>
+        <button type="button" disabled={busyId !== null} onClick={() => setStatus(request.id, "accepted")} className={primaryButtonClassName}>{t("landlordAppointments.accept")}</button>
+        <button type="button" disabled={busyId !== null} onClick={() => setStatus(request.id, "declined")} className={secondaryButtonClassName}>{t("landlordAppointments.decline")}</button>
       </div>}
     </ViewingRequestCard>)}</div>
     : !error && <p role="status" className="mt-10 py-10 text-base text-muted">{t("landlordAppointments.noneYet")}</p>}

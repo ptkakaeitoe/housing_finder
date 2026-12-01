@@ -19,9 +19,16 @@ export default function VerificationDetailPage() {
     const { data, error: signedError } = await supabase.storage.from("verification-documents").createSignedUrl(request.document_path, 60);
     if (signedError) setError(signedError.message); else window.open(data.signedUrl, "_blank", "noopener,noreferrer");
   }
+  const [busy, setBusy] = useState(false);
   async function review(status) {
-    const { error: updateError } = await supabase.from("verification_requests").update({ status, reviewed_at: new Date().toISOString() }).eq("id", id);
-    if (updateError) setError(updateError.message); else router.push("/admin-verifications");
+    if (busy) return;
+    setBusy(true); setError("");
+    // Only a still-pending request can be reviewed; zero rows back means it was not saved.
+    const { data, error: updateError } = await supabase.from("verification_requests").update({ status, reviewed_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("id");
+    if (updateError) setError(updateError.message);
+    else if (!data?.length) setError(t("verificationDetail.alreadyReviewed"));
+    else { router.push("/admin-verifications"); return; }
+    setBusy(false);
   }
   return <main className={`${publicPageClassName} text-ink`}>
     <Link href="/admin-verifications" className={publicPageLinkClassName}>{t("verificationDetail.backToQueue")}</Link>
@@ -38,8 +45,8 @@ export default function VerificationDetailPage() {
       <p className="mt-5 text-xs leading-6 text-muted">{t("verificationDetail.submitted", { date: new Date(request.created_at).toLocaleString(), status: t(`common.verificationStatus.${request.status}`) })}</p>
       <button type="button" onClick={openDocument} className={`mt-5 ${secondaryButtonClassName}`}>{t("verificationDetail.openDocument")}<span aria-hidden="true">↗</span></button>
       {request.status === "pending" && <div className="mt-8 flex flex-wrap gap-2">
-        <button type="button" onClick={() => review("approved")} className={primaryButtonClassName}>{t("verificationDetail.approve")}</button>
-        <button type="button" onClick={() => review("rejected")} className={secondaryButtonClassName}>{t("verificationDetail.reject")}</button>
+        <button type="button" disabled={busy} onClick={() => review("approved")} className={primaryButtonClassName}>{t("verificationDetail.approve")}</button>
+        <button type="button" disabled={busy} onClick={() => review("rejected")} className={secondaryButtonClassName}>{t("verificationDetail.reject")}</button>
       </div>}
     </section>}
   </main>;

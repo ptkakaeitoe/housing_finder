@@ -9,6 +9,7 @@ import { primaryButtonClassName, quietButtonClassName, statusBadgeClassName } fr
 import { useListings } from "../lib/useListings";
 import { requireSupabase } from "../lib/supabase";
 import { useLocale } from "../lib/i18n/LocaleContext";
+import { deleteListingWithPhotos } from "../lib/listingPhotos";
 
 export default function ListingsPage() {
   const { t, locale } = useLocale();
@@ -20,8 +21,7 @@ export default function ListingsPage() {
     if (!deleting || deleteBusy) return;
     setDeleteBusy(true); setDeleteError("");
     try {
-      const { error } = await requireSupabase().from("listings").delete().eq("id", deleting.id);
-      if (error) throw error;
+      await deleteListingWithPhotos(requireSupabase(), deleting.id);
       setDeleting(null);
       await refresh();
     } catch (cause) { setDeleteError(cause.message); }

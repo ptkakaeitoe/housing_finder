@@ -59,6 +59,7 @@ export default function FilterBar({
   maxRent, setMaxRent,
   leaseMax, setLeaseMax,
   maxDistanceKm, setMaxDistanceKm,
+  onClearAll,
   trailing,
 }) {
   const { t } = useLocale();
@@ -67,6 +68,7 @@ export default function FilterBar({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const activeFilterCount = [minRent, maxRent, leaseMax, maxDistanceKm].filter(Boolean).length;
   const hasFilters = Boolean(search || universitySlug || type) || activeFilterCount > 0;
+  const rentRangeInverted = minRent !== "" && maxRent !== "" && Number(minRent) > Number(maxRent);
 
   const universityItems = [{ value: "", label: t("filters.anyUniversity") }, ...universities.map((u) => ({ value: u.slug, label: u.name, sub: u.city }))];
   const typeItems = [
@@ -101,9 +103,18 @@ export default function FilterBar({
   }, [filtersOpen]);
 
   function clearAll() {
-    setSearch(""); setUniversitySlug(""); setType("");
-    setMinRent(""); setMaxRent(""); setLeaseMax(""); setMaxDistanceKm("");
+    if (onClearAll) onClearAll();
+    else {
+      setSearch(""); setUniversitySlug(""); setType("");
+      setMinRent(""); setMaxRent(""); setLeaseMax(""); setMaxDistanceKm("");
+    }
     setFiltersOpen(false);
+  }
+
+  function swapRentRange() {
+    const min = minRent;
+    setMinRent(maxRent);
+    setMaxRent(min);
   }
 
   return (
@@ -163,12 +174,12 @@ export default function FilterBar({
               <div className="mt-2 flex items-center gap-2">
                 <span className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md border border-line px-3 py-2 transition-colors focus-within:border-ink focus-within:bg-surface-muted">
                   <span className="text-xs font-semibold text-muted">฿</span>
-                  <input type="number" aria-label={t("filters.min")} min="0" inputMode="numeric" value={minRent} onChange={(e) => setMinRent(e.target.value)} placeholder={t("filters.min")} className="w-full min-w-0 min-h-7 bg-transparent text-base text-ink outline-none placeholder:text-muted sm:text-sm" />
+                  <input type="number" aria-label={t("filters.min")} aria-invalid={rentRangeInverted || undefined} min="0" inputMode="numeric" value={minRent} onChange={(e) => setMinRent(e.target.value)} placeholder={t("filters.min")} className="w-full min-w-0 min-h-7 bg-transparent text-base text-ink outline-none placeholder:text-muted sm:text-sm" />
                 </span>
                 <span className="text-xs text-muted">–</span>
                 <span className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md border border-line px-3 py-2 transition-colors focus-within:border-ink focus-within:bg-surface-muted">
                   <span className="text-xs font-semibold text-muted">฿</span>
-                  <input type="number" aria-label={t("filters.max")} min="0" inputMode="numeric" value={maxRent} onChange={(e) => setMaxRent(e.target.value)} placeholder={t("filters.max")} className="w-full min-w-0 min-h-7 bg-transparent text-base text-ink outline-none placeholder:text-muted sm:text-sm" />
+                  <input type="number" aria-label={t("filters.max")} aria-invalid={rentRangeInverted || undefined} min="0" inputMode="numeric" value={maxRent} onChange={(e) => setMaxRent(e.target.value)} placeholder={t("filters.max")} className="w-full min-w-0 min-h-7 bg-transparent text-base text-ink outline-none placeholder:text-muted sm:text-sm" />
                 </span>
               </div>
             </div>
@@ -191,6 +202,10 @@ export default function FilterBar({
           </div>}
         </div>
 
+        {rentRangeInverted && <p role="alert" className="flex flex-wrap items-center gap-x-2 text-xs text-accent">
+          {t("filters.minAboveMax")}
+          <button type="button" onClick={swapRentRange} className="min-h-11 px-1 font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{t("filters.swapMinMax")}</button>
+        </p>}
         {hasFilters && <button type="button" onClick={clearAll} className="min-h-11 px-2 text-muted underline decoration-line underline-offset-4 hover:text-ink"><span className="text-sm font-semibold">{t("filters.clearAll")}</span></button>}
         {trailing}
       </div>

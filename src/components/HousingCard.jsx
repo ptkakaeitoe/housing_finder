@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { listingImageUrl } from "../lib/supabase";
 import { money } from "../lib/listingCosts";
-import { listingUniversity } from "../lib/universities";
+import { listingDistance, withQuery } from "../lib/useListingFilters";
 import { getLocalizedTitle } from "../lib/listingFields";
 import { useLocale } from "../lib/i18n/LocaleContext";
 
@@ -15,9 +15,13 @@ function HeartIcon({ filled }) {
   );
 }
 
-export default function HousingCard({ listing, saved = false, onToggleSave, action, isOwner = false }) {
+// `onToggleSave` should only be passed for visitors/students (see
+// useSavedListings().canSave); without it no heart is shown. `university`
+// measures distance to that campus instead of the listing's nearest one, and
+// `linkQuery` carries the current filters to the room page.
+export default function HousingCard({ listing, saved = false, onToggleSave, action, isOwner = false, university = null, linkQuery = "" }) {
   const { t, locale } = useLocale();
-  const nearest = listingUniversity(listing);
+  const nearest = listingDistance(listing, university);
   const canSave = Boolean(onToggleSave) && !isOwner;
   const title = getLocalizedTitle(listing, locale);
   const details = [
@@ -33,7 +37,7 @@ export default function HousingCard({ listing, saved = false, onToggleSave, acti
   }
 
   return <article className="group relative flex h-full min-w-0 flex-col text-ink">
-    <Link href={`/rooms/${listing.id}`} className="flex flex-1 flex-col rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+    <Link href={withQuery(`/rooms/${listing.id}`, linkQuery)} className="flex flex-1 flex-col rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
       <div className="relative aspect-[3/2] shrink-0 overflow-hidden rounded-lg bg-surface-muted">
         <img src={listingImageUrl(listing.image_path)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.025] motion-reduce:transform-none" />
       </div>

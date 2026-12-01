@@ -15,7 +15,10 @@
     "total": "Monthly estimate",
     "deposit": "Security deposit:",
     "depositNote": "Not included in monthly total.",
-    "reset": "Reset estimates"
+    "reset": "Reset estimates",
+    "rateThb": "Rate per unit (THB)",
+    "extraThb": "Other costs (THB)",
+    "currency": "THB"
   },
   "language": {
     "label": "Language",
@@ -93,7 +96,8 @@
     "reports": "Reports",
     "toggleNavigation": "Toggle navigation",
     "toggleNavigationPending": "Toggle navigation, {{count}} pending viewing requests",
-    "pendingViewingRequests": "{{count}} pending viewing requests"
+    "pendingViewingRequests": "{{count}} pending viewing requests",
+    "primaryNavigation": "Primary navigation"
   },
   "home": {
     "headingLine1": "Find a place",
@@ -135,7 +139,9 @@
     "distanceFromUniversity": "Distance from university",
     "distanceAny": "Any",
     "showResults": "Show results",
-    "clearAll": "Clear all"
+    "clearAll": "Clear all",
+    "minAboveMax": "Min rent is higher than max rent.",
+    "swapMinMax": "Swap"
   },
   "search": {
     "resultsUnavailable": "Unable to load homes",
@@ -143,9 +149,13 @@
     "heading": "Homes near {{university}}",
     "yourUniversity": "your university",
     "viewMap": "View map ↗",
-    "placeCount": { "one": "{{count}} place", "other": "{{count}} places" },
+    "placeCount": {
+      "one": "{{count}} place",
+      "other": "{{count}} places"
+    },
     "liveUnavailable": "Listings are currently unavailable.",
-    "noMatches": "No matches. Try a different area or budget."
+    "noMatches": "No matches. Try a different area or budget.",
+    "savedLoadError": "We couldn't load your saved homes."
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -288,7 +298,7 @@
   "adminDashboard": {
     "countError": "Could not load this count. Refresh to try again.",
     "heading": "Admin overview",
-    "landlordVerifications": "Landlord verifications",
+    "landlordVerifications": "Pending verifications",
     "viewingRequests": "Viewing requests",
     "view": "View →"
   },
@@ -299,7 +309,10 @@
     "heading": "My listings",
     "loadingTotal": "Loading total…",
     "countUnavailable": "Listing count unavailable",
-    "summary": { "one": "{{count}} total listing · {{published}} published · {{drafts}} drafts", "other": "{{count}} total listings · {{published}} published · {{drafts}} drafts" },
+    "summary": {
+      "one": "{{count}} total listing · {{published}} published · {{drafts}} drafts",
+      "other": "{{count}} total listings · {{published}} published · {{drafts}} drafts"
+    },
     "addListing": "+ Add listing",
     "loadingListings": "Loading listings…",
     "editListing": "Edit listing",
@@ -313,7 +326,10 @@
     "signInToSave": "Sign in to save homes.",
     "signInArrow": "Sign in →",
     "savedLabel": "saved",
-    "viewingRequestsSuffix": { "one": "viewing request ↗", "other": "viewing requests ↗" },
+    "viewingRequestsSuffix": {
+      "one": "viewing request ↗",
+      "other": "viewing requests ↗"
+    },
     "nothingSaved": "Nothing saved yet.",
     "browseHomes": "Browse homes →"
   },
@@ -331,7 +347,8 @@
     "submitted": "Submitted {{date}} · {{status}}",
     "openDocument": "Open private document ↗",
     "approve": "Approve",
-    "reject": "Reject"
+    "reject": "Reject",
+    "alreadyReviewed": "This request has already been reviewed. Refresh to see its current status."
   },
   "users": {
     "heading": "Users",
@@ -410,7 +427,10 @@
     "submitting": "Submitting…",
     "submitForReview": "Submit for review",
     "uploadError": "Upload one PDF, JPG/JPEG, or PNG file, up to 10 MB.",
-    "signInLandlordFirst": "Sign in as a landlord first."
+    "signInLandlordFirst": "Sign in as a landlord first.",
+    "pendingNote": "Your request is waiting for an administrator to review it.",
+    "approvedNote": "You're verified. If you change your profile name, verify again to keep the badge.",
+    "alreadyPending": "You already have a request waiting for review."
   },
   "profile": {
     "yourAccount": "Your account",
@@ -507,7 +527,11 @@
     "messagePlaceholder": "Anything the landlord should know?",
     "sending": "Sending…",
     "send": "Send request",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "studentsOnly": "Viewing requests are for student accounts. Sign in with a student account to request a viewing.",
+    "alreadyPending": "You already have a pending request for this home.",
+    "listingUnavailable": "This home isn't available. Choose another home from Explore.",
+    "listingLoadError": "We couldn't load this home. Check your connection and try again."
   },
   "reports": {
     "heading": "Viewing activity",
@@ -546,7 +570,10 @@
     "noUpcoming": "No upcoming confirmed viewings.",
     "nextSteps": "Next steps",
     "loadingListings": "Loading listings…",
-    "draftsWaiting": { "one": "{{count}} draft home is waiting to be published.", "other": "{{count}} draft homes are waiting to be published." },
+    "draftsWaiting": {
+      "one": "{{count}} draft home is waiting to be published.",
+      "other": "{{count}} draft homes are waiting to be published."
+    },
     "continueEditing": "Continue editing →",
     "addFirstHome": "Add your first home so students can find it in Explore.",
     "allPublished": "All your listings are published. Keep photos, prices and availability up to date.",
@@ -561,7 +588,10 @@
     "locating": "Locating…",
     "mapAndHomes": "Map and matching homes",
     "loadingHomes": "Loading homes…",
-    "homesFound": { "one": "{{count}} home found", "other": "{{count}} homes found" },
+    "homesFound": {
+      "one": "{{count}} home found",
+      "other": "{{count}} homes found"
+    },
     "selectHint": "Select a home to find it on the map.",
     "showAllHomes": "Show all homes",
     "mapOfHomes": "Map of matching homes",
@@ -650,5 +680,9 @@
     "saveThisHome": "♡ Save this home",
     "studentOnly": "Viewing requests are available to student accounts.",
     "seeOnMap": "See on map ↗"
+  },
+  "errorPage": {
+    "label": "Error",
+    "heading": "Something went wrong."
   }
 }

@@ -9,11 +9,13 @@ import { useSavedListings } from "../lib/useSavedListings";
 import { listingImageUrl } from "../lib/supabase";
 import { money } from "../lib/listingCosts";
 import { animateMapCamera, mapCameraTarget } from "../lib/mapCamera";
-import { universities, listingUniversity } from "../lib/universities";
+import { universities } from "../lib/universities";
+import { useListingFilters, filterListings, withQuery } from "../lib/useListingFilters";
+import { loginHref } from "../lib/loginRedirect";
 import FilterBar from "../components/FilterBar";
 
 import { loadMapLibraries, mapsKey, mapId } from "../lib/maps";
-import { getLocalizedTitle, getLocalizedDescription } from "../lib/listingFields";
+import { getLocalizedTitle } from "../lib/listingFields";
 import { useLocale } from "../lib/i18n/LocaleContext";
 
 const DEFAULT_CENTER = { lat: 13.7563, lng: 100.5018 };
@@ -52,16 +54,13 @@ function MapContent() {
   const router = useRouter();
   const { t, locale } = useLocale();
   const { listings, loading, error, refresh } = useListings();
-  const { savedIds, toggle, signedIn, userId } = useSavedListings();
+  const { savedIds, toggle, signedIn, userId, canSave, error: savedError, reload: reloadSaved } = useSavedListings();
   const initialSelected = useSearchParams().get("listing") ?? "";
-  const [search, setSearch] = useState("");
-  const [type, setType] = useState("");
-  const [minRent, setMinRent] = useState("");
-  const [maxRent, setMaxRent] = useState("");
-  const [leaseMax, setLeaseMax] = useState("");
-  const [maxDistanceKm, setMaxDistanceKm] = useState("");
-  const [universitySlug, setUniversitySlug] = useState("");
-  const selectedUniversity = universities.find((u) => u.slug === universitySlug) ?? null;
+  const {
+    filters, applied, selectedUniversity, queryString, clearAll,
+    setSearch, setType, setMinRent, setMaxRent, setLeaseMax, setMaxDistanceKm, setUniversitySlug,
+  } = useListingFilters();
+  const { search, type, minRent, maxRent, leaseMax, maxDistanceKm, universitySlug } = filters;
   const [selectedId, setSelectedId] = useState(initialSelected);
   const [resultsOpen, setResultsOpen] = useState(true);
   const [detailExpanded, setDetailExpanded] = useState(false);
@@ -76,6 +75,8 @@ function MapContent() {
   const userMarkerRef = useRef(null);
   const canvasRef = useRef(null);
   const cameraAnimation = useRef(null);
+  // Result ids the camera was last fitted to; refit only when they change.
+  const fittedIds = useRef(null);
 
   // Refocus the map when its section changes size, without moving the
   // existing heading or search/filter controls above it.
@@ -92,15 +93,7 @@ function MapContent() {
     return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
   }, []);
 
-  const visible = useMemo(() => listings.filter((item) =>
-    (!search || `${item.title} ${item.address} ${item.description} ${getLocalizedTitle(item, locale)} ${getLocalizedDescription(item, locale)}`.toLowerCase().includes(search.toLowerCase())) &&
-    (!type || item.property_type === type) &&
-    (!minRent || Number(item.monthly_rent) >= Number(minRent)) &&
-    (!maxRent || Number(item.monthly_rent) <= Number(maxRent)) &&
-    (!leaseMax || !item.lease_duration_months || item.lease_duration_months <= Number(leaseMax)) &&
-    (!maxDistanceKm || (listingUniversity(item)?.distanceKm ?? Infinity) <= Number(maxDistanceKm)) &&
-    (!universitySlug || listingUniversity(item)?.university.slug === universitySlug)
-  ), [listings, search, type, minRent, maxRent, leaseMax, maxDistanceKm, universitySlug, locale]);
+  const visible = useMemo(() => filterListings(listings, applied, locale), [listings, applied, locale]);
   const selectedListing = visible.find((item) => item.id === selectedId);
   const mapReady = Boolean(mapsKey && mapId);
   const showResults = !selectedListing && (resultsOpen || !mapReady || Boolean(error) || (!loading && !visible.length));
@@ -142,7 +135,7 @@ function MapContent() {
   }
 
   function handleToggleSave(id) {
-    if (!signedIn) { router.push("/login"); return; }
+    if (!signedIn) { router.push(loginHref()); return; }
     toggle(id);
   }
 
@@ -196,7 +189,11 @@ function MapContent() {
       marker.addListener("click", () => selectHome(item.id));
       markersRef.current.set(item.id, { marker, el });
     });
-    if (!selectedId && located.length) {
+    // Only refit when the set of results changes (or on first load), so
+    // closing the panel, typing or resizing keeps the user's pan/zoom.
+    const idsKey = located.map((item) => item.id).sort().join(",");
+    if (!selectedId && located.length && idsKey !== fittedIds.current) {
+      fittedIds.current = idsKey;
       if (located.length === 1) {
         showSingleHome(map, located[0], showResults);
       } else map.fitBounds(boundsFor(located), paddingForMap(showResults));
@@ -281,12 +278,13 @@ function MapContent() {
   return <main className={`${publicContainerClassName} ${publicPageTopSpacingClassName} pb-8 lg:pb-6`}>
     <div className="flex flex-wrap items-center justify-between gap-4">
       <h1 className={publicPageHeadingClassName}>{t("search.heading", { university: selectedUniversity ? selectedUniversity.shortName : t("search.yourUniversity") })}</h1>
-      <Link href="/" className={publicPageLinkClassName}>{t("map.listView")}</Link>
+      <Link href={withQuery("/", queryString)} className={publicPageLinkClassName}>{t("map.listView")}</Link>
     </div>
     <FilterBar search={search} setSearch={setSearch}
       universitySlug={universitySlug} setUniversitySlug={setUniversitySlug} universities={universities}
       type={type} setType={setType} minRent={minRent} setMinRent={setMinRent} maxRent={maxRent} setMaxRent={setMaxRent}
-      leaseMax={leaseMax} setLeaseMax={setLeaseMax} maxDistanceKm={maxDistanceKm} setMaxDistanceKm={setMaxDistanceKm} />
+      leaseMax={leaseMax} setLeaseMax={setLeaseMax} maxDistanceKm={maxDistanceKm} setMaxDistanceKm={setMaxDistanceKm} onClearAll={clearAll} />
+    {savedError && <p role="alert" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-accent">{t("search.savedLoadError")}<button type="button" onClick={reloadSaved} className="min-h-11 font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{t("common.retry")}</button></p>}
     {mapError && <p role="alert" className="mt-5 text-sm text-accent">{mapError}</p>}
     <div className="mb-4 mt-4 flex flex-wrap items-baseline justify-between gap-3">
       <span className="text-sm text-muted" role="status" aria-live="polite">{loading ? t("common.loading") : error ? t("search.resultsUnavailable") : t("search.placeCount", { count: visible.length })}</span>
@@ -335,7 +333,7 @@ function MapContent() {
       </div>
     </aside>}
 
-    {selectedListing && <MapHomeDetails key={selectedListing.id} listing={selectedListing} saved={savedIds.has(selectedListing.id)} isOwner={Boolean(userId && selectedListing.landlord_id === userId)} onToggleSave={handleToggleSave} onClose={closeDetails} onBack={() => { setSelectedId(""); setResultsOpen(true); setDetailExpanded(false); }} expanded={detailExpanded} onExpand={() => setDetailExpanded((current) => !current)} />}
+    {selectedListing && <MapHomeDetails key={selectedListing.id} listing={selectedListing} saved={savedIds.has(selectedListing.id)} isOwner={!canSave || Boolean(userId && selectedListing.landlord_id === userId)} onToggleSave={handleToggleSave} onClose={closeDetails} onBack={() => { setSelectedId(""); setResultsOpen(true); setDetailExpanded(false); }} expanded={detailExpanded} onExpand={() => setDetailExpanded((current) => !current)} linkQuery={queryString} />}
     </div>}
     </section>
   </main>;

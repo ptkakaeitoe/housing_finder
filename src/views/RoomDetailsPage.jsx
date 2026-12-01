@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import ListingInformation from "../components/ListingInformation";
 import { publicContainerClassName, publicPageLinkClassName } from "../components/layoutStyles";
@@ -10,10 +10,14 @@ import { listingPhotos } from "../lib/listingPhotos";
 import { money } from "../lib/listingCosts";
 import { getLocalizedTitle } from "../lib/listingFields";
 import { useLocale } from "../lib/i18n/LocaleContext";
+import { filterQueryFrom, withQuery } from "../lib/useListingFilters";
+import { loginHref } from "../lib/loginRedirect";
 
-export default function RoomDetailsPage() {
+function RoomDetails() {
   const { id } = useParams();
   const router = useRouter();
+  // Explore/map filters the visitor came from, carried on back/map links.
+  const filterQuery = filterQueryFrom(useSearchParams());
   const { t, locale } = useLocale();
   const [listing, setListing] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -23,15 +27,18 @@ export default function RoomDetailsPage() {
   const [authReady, setAuthReady] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
   const [error, setError] = useState("");
+  // i18n key of a load failure; translated at render so a language change
+  // doesn't refetch (and reset photo/saved state).
+  const [loadError, setLoadError] = useState("");
   useEffect(() => {
     let active = true;
-    setListing(null); setSaved(false); setUserId(null); setRole(null); setAuthReady(false); setActivePhoto(0); setError("");
+    setListing(null); setSaved(false); setUserId(null); setRole(null); setAuthReady(false); setActivePhoto(0); setError(""); setLoadError("");
     async function load() {
-      if (!supabase || !id) { setError(t("roomDetails.missingListingError")); return; }
+      if (!supabase || !id) { setLoadError("roomDetails.missingListingError"); return; }
       try {
-        const { data, error: loadError } = await supabase.from("listings").select("*").eq("id", id).single();
+        const { data, error: queryError } = await supabase.from("listings").select("*").eq("id", id).single();
         if (!active) return;
-        if (loadError || !data) throw new Error(t("roomDetails.unavailableError"));
+        if (queryError || !data) { setLoadError("roomDetails.unavailableError"); return; }
         setListing(data);
         const { data: { user } } = await supabase.auth.getUser();
         if (!active) return;
@@ -48,10 +55,10 @@ export default function RoomDetailsPage() {
     }
     load();
     return () => { active = false; };
-  }, [id, t]);
+  }, [id]);
 
   async function toggleSaved() {
-    if (!userId) { router.push("/login"); return; }
+    if (!userId) { router.push(loginHref()); return; }
     if (saving) return;
     setSaving(true); setError("");
     try {
@@ -65,15 +72,17 @@ export default function RoomDetailsPage() {
   const isOwner = Boolean(userId && listing?.landlord_id === userId);
   const photos = listingPhotos(listing);
   const rent = listing ? money(listing.monthly_rent, locale) : "";
-  const mapHref = `/map?listing=${encodeURIComponent(id)}`;
+  const mapHref = withQuery(`/map?listing=${encodeURIComponent(id)}`, filterQuery);
+  const errorText = loadError ? t(loadError) : error;
+  const failed = Boolean(errorText);
   const title = listing ? getLocalizedTitle(listing, locale) : "";
 
   return <main className={`${publicContainerClassName} py-6 text-ink sm:py-8`}>
-    <Link href={isOwner ? "/listings" : "/explore"} className={publicPageLinkClassName}>{isOwner ? t("roomDetails.backToListings") : t("roomDetails.backToExplore")}</Link>
-    {error && <p role="alert" className="mt-4 rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm text-accent">{error}</p>}
+    <Link href={isOwner ? "/listings" : withQuery("/", filterQuery)} className={publicPageLinkClassName}>{isOwner ? t("roomDetails.backToListings") : t("roomDetails.backToExplore")}</Link>
+    {errorText && <p role="alert" className="mt-4 rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm text-accent">{errorText}</p>}
     {!listing ? <div role="status" className="my-10 py-8">
-      <h1 className="text-xl font-semibold">{error ? t("roomDetails.unavailableHeading") : t("roomDetails.loadingHeading")}</h1>
-      {error && <p className="mt-2 text-sm text-muted">{t("roomDetails.returnToExplore")}</p>}
+      <h1 className="text-xl font-semibold">{failed ? t("roomDetails.unavailableHeading") : t("roomDetails.loadingHeading")}</h1>
+      {failed && <p className="mt-2 text-sm text-muted">{t("roomDetails.returnToExplore")}</p>}
     </div> : <>
       <header className="mb-6 mt-4">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -120,4 +129,9 @@ export default function RoomDetailsPage() {
       </div>
     </>}
   </main>;
+}
+
+export default function RoomDetailsPage() {
+  const { t } = useLocale();
+  return <Suspense fallback={<main className={`${publicContainerClassName} py-6 text-ink sm:py-8`}><p role="status" className="my-10 py-8 text-xl font-semibold">{t("roomDetails.loadingHeading")}</p></main>}><RoomDetails /></Suspense>;
 }

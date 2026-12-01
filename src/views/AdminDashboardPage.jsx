@@ -16,7 +16,7 @@ export default function AdminDashboardPage() {
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState("");
   const sections = [
-    { key: "adminDashboard.landlordVerifications", href: "/admin-verifications", table: "verification_requests" },
+    { key: "adminDashboard.landlordVerifications", href: "/admin-verifications", table: "verification_requests", pendingOnly: true },
     { key: "nav.users", href: "/users", table: "profiles" },
     { key: "nav.listings", href: "/manage-listings", table: "listings" },
     { key: "adminDashboard.viewingRequests", href: "/reports", table: "viewing_requests" },
@@ -24,7 +24,11 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (!admin) return;
     let active = true;
-    Promise.allSettled(sections.map(({ table }) => supabase.from(table).select("id", { count: "exact", head: true }))).then((results) => {
+    Promise.allSettled(sections.map(({ table, pendingOnly }) => {
+      // Verifications show what still needs a decision, not the whole history.
+      const query = supabase.from(table).select("id", { count: "exact", head: true });
+      return pendingOnly ? query.eq("status", "pending") : query;
+    })).then((results) => {
       if (!active) return;
       const nextCounts = {};
       const nextErrors = {};

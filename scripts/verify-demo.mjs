@@ -67,6 +67,8 @@ try {
   assert.deepEqual(changedGallery.image_paths, [uploadedPhotos[1]]);
   assert.equal(changedGallery.image_path, uploadedPhotos[1]);
   checked(await landlord.from('listings').update({ monthly_rent: 4200 }).eq('id', listingId).select().single());
+  const forgedTranslation = await landlord.from('listings').update({ title_th: 'Forged' }).eq('id', listingId);
+  assert.ok(forgedTranslation.error, 'Only the server writes listing translations');
   checked(await student.from('saved_listings').insert({ listing_id: listingId }));
   const request = checked(await student.from('viewing_requests').insert({
     listing_id: listingId, preferred_at: new Date(Date.now() + 86400000).toISOString(),
@@ -75,6 +77,10 @@ try {
   checked(await landlord.rpc('set_viewing_status', { request_id: request.id, next_status: 'accepted' }));
   const accepted = checked(await student.from('viewing_requests').select('status').eq('id', request.id).single());
   assert.equal(accepted.status, 'accepted');
+  const nextRequest = { listing_id: listingId, preferred_at: new Date(Date.now() + 2 * 86400000).toISOString() };
+  checked(await student.from('viewing_requests').insert(nextRequest));
+  const duplicate = await student.from('viewing_requests').insert(nextRequest);
+  assert.equal(duplicate.error?.code, '23505', 'Only one pending request per student per home');
 
   const forbidden = await student.from('listings').update({ monthly_rent: 1 }).eq('id', listingId).select();
   assert.ok(forbidden.error || forbidden.data.length === 0, 'Students must not edit landlord homes');

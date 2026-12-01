@@ -61,23 +61,37 @@ export default function Navbar() {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    async function loadAccount() {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!active) return;
-      setUserId(user?.id ?? null);
+    let sequence = 0;
+    let currentUserId;
+    async function loadRole(user) {
+      const run = ++sequence;
+      currentUserId = user?.id ?? null;
+      setUserId(currentUserId);
       if (!user) { cachedAccountRole = null; setAccountRole(null); return; }
       const { data } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-      if (active) {
+      if (active && run === sequence) {
         cachedAccountRole = data?.role ?? "student";
         setAccountRole(cachedAccountRole);
       }
     }
-    loadAccount();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    supabase.auth.getUser().then(({ data: { user } }) => { if (active) loadRole(user); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
       if (event === "SIGNED_OUT") {
+        sequence++;
+        currentUserId = null;
         cachedAccountRole = null;
-        if (active) { setUserId(null); setAccountRole(null); }
+        setUserId(null); setAccountRole(null);
+        return;
       }
+      if (!["SIGNED_IN", "USER_UPDATED", "TOKEN_REFRESHED"].includes(event)) return;
+      const user = session?.user ?? null;
+      // SIGNED_IN/TOKEN_REFRESHED also fire for the same user (tab refocus,
+      // token rotation); only reload the role when the user changed.
+      // USER_UPDATED always reloads. Supabase advises not awaiting its calls
+      // inside this callback, so defer.
+      if (event !== "USER_UPDATED" && (user?.id ?? null) === currentUserId) return;
+      setTimeout(() => { if (active) loadRole(user); }, 0);
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
@@ -117,7 +131,7 @@ export default function Navbar() {
 
   return <>
     <header ref={headerRef} className="sticky top-0 z-50 bg-canvas text-ink [--pink:var(--ink)] [--pink-hover:var(--text-gray)]">
-      <nav aria-label="Primary navigation" className={`${publicContainerClassName} py-3 md:py-4`}>
+      <nav aria-label={t("nav.primaryNavigation")} className={`${publicContainerClassName} py-3 md:py-4`}>
         <div className="flex min-h-11 items-center gap-4 xl:gap-10">
           <Link href="/" className="inline-flex size-11 shrink-0 items-center justify-start" onClick={closeMenu}>
             <BrandLogo name={t("nav.brand")} compact />

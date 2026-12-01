@@ -27,6 +27,16 @@ export default function ListingForm({ edit = false }) {
   const [universityTouched, setUniversityTouched] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState("");
+  useEffect(() => {
+    if (edit || !supabase) return;
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { router.replace(`/login?next=${encodeURIComponent("/listings/add")}`); return; }
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+      if (profile?.role !== "landlord") setBlocked("listingForm.signInLandlord");
+    })();
+  }, [edit, router]);
   useEffect(() => {
     if (!edit || !supabase || !id) return;
     (async () => {
@@ -42,7 +52,9 @@ export default function ListingForm({ edit = false }) {
         setUniversityTouched(Boolean(data.university_id));
       }
     })();
-  }, [edit, id, t]);
+    // Only reload when the listing changes. Language switches must not discard unsaved edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [edit, id]);
 
   function addPhotos(event) {
     const files = Array.from(event.target.files ?? []);
@@ -73,7 +85,6 @@ export default function ListingForm({ edit = false }) {
       if (profile?.role !== "landlord") throw new Error(t("listingForm.signInLandlord"));
       const payload = {
         ...listingCostPayload(form, t),
-        landlord_id: user.id,
         title: String(form.get("title")).trim(),
         property_type: form.get("property_type"),
         monthly_rent: Number(form.get("monthly_rent")),
@@ -84,23 +95,6 @@ export default function ListingForm({ edit = false }) {
         university_id: universityId || null,
         lease_duration_months: form.get("lease_duration_months") ? Number(form.get("lease_duration_months")) : null,
       };
-      try {
-        const { data: { session } } = await client.auth.getSession();
-        const response = await fetch("/api/translate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
-          body: JSON.stringify({ title: payload.title, description: payload.description }),
-        });
-        if (response.ok) {
-          const translations = await response.json();
-          for (const locale of ["th", "my", "zh"]) {
-            payload[`title_${locale}`] = translations[locale]?.title || null;
-            payload[`description_${locale}`] = translations[locale]?.description || null;
-          }
-        }
-      } catch (translateError) {
-        console.warn("Listing translation skipped:", translateError.message);
-      }
       if (!Number.isFinite(payload.latitude) || !Number.isFinite(payload.longitude) || coords.latitude === "" || coords.longitude === "") throw new Error(t("listingForm.invalidLocation"));
       if (edit && listing?.landlord_id !== user.id) throw new Error(t("listingForm.onlyOwnerCanEdit"));
       const photoError = validateListingPhotos(photos.filter(photo => photo.file).map(photo => photo.file), photos.filter(photo => photo.path).length);
@@ -116,10 +110,14 @@ export default function ListingForm({ edit = false }) {
       }
       payload.image_paths = paths;
       payload.image_path = paths[0] ?? null;
-      const query = edit ? client.from("listings").update(payload).eq("id", id).eq("landlord_id", user.id) : client.from("listings").insert(payload);
-      const { error: saveError } = await query.select("id").single();
+      const query = edit ? client.from("listings").update(payload).eq("id", id).eq("landlord_id", user.id) : client.from("listings").insert({ ...payload, landlord_id: user.id });
+      const { data: saved, error: saveError } = await query.select("id").single();
       if (saveError) throw saveError;
       committed = true;
+      // Photos removed in this edit are no longer referenced by any listing.
+      const removed = listingPhotos(listing ?? {}).filter(path => !paths.includes(path));
+      if (removed.length) await client.storage.from("listing-images").remove(removed);
+      await translateListing(client, saved.id);
       router.push("/listings"); router.refresh();
     } catch (cause) {
       if (!committed && uploaded.length) await supabase.storage.from("listing-images").remove(uploaded);
@@ -131,10 +129,10 @@ export default function ListingForm({ edit = false }) {
 
     <h1 className={publicPageHeadingClassName}>{edit ? t("listingForm.editHeading") : t("listingForm.addHeading")}</h1>
 
-    {edit && !listing ? <p role={error ? "alert" : "status"} className="mt-8 text-muted">{error || t("listingForm.loadingListing")}</p> : <form key={listing?.id ?? "new"} onSubmit={save} aria-busy={busy} className="mt-8 grid max-w-4xl gap-x-6 gap-y-5 sm:grid-cols-2">
+    {blocked ? <p role="alert" className="mt-8 text-muted">{t(blocked)}</p> : edit && !listing ? <p role={error ? "alert" : "status"} className="mt-8 text-muted">{error || t("listingForm.loadingListing")}</p> : <form key={listing?.id ?? "new"} onSubmit={save} aria-busy={busy} className="mt-8 grid max-w-4xl gap-x-6 gap-y-5 sm:grid-cols-2">
       <label className={fieldClass}>{t("listingForm.propertyName")}<input className={inputClass} name="title" required minLength="3" defaultValue={listing?.title ?? ""} placeholder={t("listingForm.propertyNamePlaceholder")} /></label>
       <label className={fieldClass}>{t("listingForm.type")}<select className={selectClass} name="property_type" defaultValue={listing?.property_type ?? "room"}><option value="room">{t("common.propertyType.room")}</option><option value="apartment">{t("common.propertyType.apartment")}</option><option value="condo">{t("common.propertyType.condo")}</option></select></label>
-      <label className={fieldClass}>{t("listingForm.monthlyRent")}<input className={inputClass} name="monthly_rent" type="number" min="0" step="0.01" required defaultValue={listing?.monthly_rent ?? ""} /></label>
+      <label className={fieldClass}>{t("listingForm.monthlyRent")}<input className={inputClass} name="monthly_rent" type="number" min="1" max="1000000" step="0.01" required defaultValue={listing?.monthly_rent ?? ""} /></label>
       <label className={fieldClass}>{t("listingForm.visibility")}<select className={selectClass} name="status" defaultValue={listing?.status ?? "published"}><option value="published">{t("common.listingStatus.published")}</option><option value="draft">{t("common.listingStatus.draft")}</option></select></label>
       <label className={`${fieldClass} sm:col-span-2`}>{t("listingForm.minimumLease")}<select className={selectClass} name="lease_duration_months" defaultValue={listing?.lease_duration_months ?? ""}><option value="">{t("listingForm.noMinimum")}</option><option value="1">{t("roomDetails.leaseMonths", { count: 1 })}</option><option value="3">{t("roomDetails.leaseMonths", { count: 3 })}</option><option value="6">{t("roomDetails.leaseMonths", { count: 6 })}</option><option value="12">{t("roomDetails.leaseMonths", { count: 12 })}</option></select></label>
       <ListingCostsForm key={listing?.id ?? "new-costs"} listing={listing} />
@@ -144,7 +142,7 @@ export default function ListingForm({ edit = false }) {
       <div className="sm:col-span-2"><LocationPicker latitude={coords.latitude} longitude={coords.longitude} onChange={updateCoords} /></div>
       <button type="button" className={`justify-self-start sm:col-span-2 ${quietButtonClassName}`} onClick={() => navigator.geolocation?.getCurrentPosition((position) => updateCoords({ latitude: position.coords.latitude, longitude: position.coords.longitude }), () => setError(t("listingForm.locationUnavailable")))}>{t("listingForm.useCurrentLocation")}</button>
       <label className={`${fieldClass} sm:col-span-2`}>{t("listingForm.nearestUniversity")}<select className={selectClass} value={universityId} onChange={(e) => { setUniversityTouched(true); setUniversityId(e.target.value); }}><option value="">{t("listingForm.noCampus")}</option>{universities.map((u) => <option key={u.id} value={u.id}>{u.name} — {u.city}</option>)}</select></label>
-      <label className={`${fieldClass} sm:col-span-2`}>{t("listingForm.description")}<textarea className={`${inputClass} min-h-32 py-3`} name="description" defaultValue={listing?.description ?? ""} placeholder={t("listingForm.descriptionPlaceholder")} /></label>
+      <label className={`${fieldClass} sm:col-span-2`}>{t("listingForm.description")}<textarea className={`${inputClass} min-h-32 py-3`} name="description" maxLength="5000" defaultValue={listing?.description ?? ""} placeholder={t("listingForm.descriptionPlaceholder")} /></label>
       <section className="sm:col-span-2" aria-labelledby="photos-heading">
         <h2 id="photos-heading" className={fieldClass}>{t("listingForm.photosHeading")}</h2>
         <p id="photos-help" className="mt-2 text-sm text-muted">{t("listingForm.photosHelp")}</p>
@@ -169,6 +167,21 @@ export default function ListingForm({ edit = false }) {
       <button type="submit" disabled={busy} className={`${primaryButtonClassName} min-h-12 sm:col-span-2`}>{busy ? t("listingForm.saving") : edit ? t("listingForm.saveChanges") : t("listingForm.publishListing")}</button>
     </form>}
   </main>;
+}
+
+// The server translates the saved English text. Failure is not fatal: readers see English until it succeeds.
+async function translateListing(client, listingId) {
+  try {
+    const { data: { session } } = await client.auth.getSession();
+    const response = await fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
+      body: JSON.stringify({ listingId }),
+    });
+    if (!response.ok) console.warn("Listing translation skipped:", (await response.json().catch(() => ({}))).error);
+  } catch (cause) {
+    console.warn("Listing translation skipped:", cause.message);
+  }
 }
 
 function PhotoPreview({ photo, index }) {

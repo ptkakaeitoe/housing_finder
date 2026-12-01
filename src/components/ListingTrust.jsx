@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useLocale } from '../lib/i18n/LocaleContext';
+import { INTL_LOCALES } from '../lib/i18n/config';
 import Avatar from './Avatar';
 
 export function VerificationBadge({ verified, children }) {
@@ -10,7 +11,7 @@ export function VerificationBadge({ verified, children }) {
   </span>;
 }
 export default function ListingTrust({ listingId }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [info, setInfo] = useState(null);
   useEffect(() => {
     let active = true;
@@ -27,6 +28,6 @@ export default function ListingTrust({ listingId }) {
   return <section aria-label={t("listingTrust.listedByAria")} className="py-1">
     <p className="text-xs font-medium text-muted">{t("listingTrust.listedBy")}</p>
     <div className="mt-3 flex items-center gap-3"><Avatar /><div className="min-w-0"><h2 className="break-words text-base font-semibold">{!info ? t("listingTrust.loadingLandlord") : info.poster?.full_name || t("listingTrust.landlordNameUnavailable")}</h2><div className="mt-1"><VerificationBadge verified={Boolean(info?.poster?.verified)}>{!info ? t("listingTrust.checkingVerification") : !info.poster ? t("listingTrust.verificationUnavailable") : info.poster.verified ? t("listingTrust.identityVerified") : t("listingTrust.identityNotVerified")}</VerificationBadge></div></div></div>
-    <div className="mt-5"><VerificationBadge verified={info?.review?.status === 'approved'}>{!info ? t("listingTrust.checkingListingReview") : info.reviewError ? t("listingTrust.listingReviewUnavailable") : info.review?.status === 'approved' ? t("listingTrust.listingVerifiedByAdmin") : info.review?.status === 'rejected' ? t("listingTrust.listingNotApproved") : t("listingTrust.listingAwaitingReview")}</VerificationBadge>{info?.review?.reviewed_at && <p className="mt-2 text-xs leading-5 text-muted">{t("listingTrust.reviewedOn", { date: new Date(info.review.reviewed_at).toLocaleDateString() })}</p>}</div>
+    <div className="mt-5"><VerificationBadge verified={info?.review?.status === 'approved'}>{!info ? t("listingTrust.checkingListingReview") : info.reviewError ? t("listingTrust.listingReviewUnavailable") : info.review?.status === 'approved' ? t("listingTrust.listingVerifiedByAdmin") : info.review?.status === 'rejected' ? t("listingTrust.listingNotApproved") : t("listingTrust.listingAwaitingReview")}</VerificationBadge>{info?.review?.reviewed_at && <p className="mt-2 text-xs leading-5 text-muted">{t("listingTrust.reviewedOn", { date: new Date(info.review.reviewed_at).toLocaleDateString(INTL_LOCALES[locale] ?? locale) })}</p>}</div>
   </section>;
 }

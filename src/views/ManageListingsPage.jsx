@@ -8,6 +8,7 @@ import { supabase } from "../lib/supabase";
 import { useAdmin } from "../lib/useAdmin";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { publicPageClassName, publicPageHeadingClassName } from "../components/layoutStyles";
+import { deleteListingWithPhotos } from "../lib/listingPhotos";
 export default function ManageListingsPage() {
   const { t, locale } = useLocale();
   const admin = useAdmin();
@@ -42,8 +43,7 @@ export default function ManageListingsPage() {
     if (!deleting || deleteBusy) return;
     setDeleteBusy(true); setDeleteError("");
     try {
-      const { error } = await supabase.from("listings").delete().eq("id", deleting.id);
-      if (error) throw error;
+      await deleteListingWithPhotos(supabase, deleting.id);
       setDeleting(null);
       await refresh();
     } catch (cause) { setDeleteError(cause.message); }

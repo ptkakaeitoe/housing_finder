@@ -9,6 +9,7 @@ import { listingPhotos } from "../lib/listingPhotos";
 import { getLocalizedTitle } from "../lib/listingFields";
 import { money } from "../lib/listingCosts";
 import { useLocale } from "../lib/i18n/LocaleContext";
+import { withQuery } from "../lib/useListingFilters";
 
 const iconButton = "inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-ink";
 
@@ -16,7 +17,7 @@ export function MapCloseIcon() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-5"><path d="m6 6 12 12M6 18 18 6" /></svg>;
 }
 
-export default function MapHomeDetails({ listing, saved, isOwner, onToggleSave, onClose, onBack, expanded, onExpand }) {
+export default function MapHomeDetails({ listing, saved, isOwner, onToggleSave, onClose, onBack, expanded, onExpand, linkQuery = "" }) {
   const { t, locale } = useLocale();
   const [photo, setPhoto] = useState(0);
   const heading = useRef(null);
@@ -67,7 +68,7 @@ export default function MapHomeDetails({ listing, saved, isOwner, onToggleSave, 
       </div>
     </div>
     <div className="flex shrink-0 gap-2 border-t border-line bg-canvas p-3">
-      <Link href={`/rooms/${listing.id}`} className={`flex-1 ${primaryButtonClassName}`}>{t("map.viewHome")}</Link>
+      <Link href={withQuery(`/rooms/${listing.id}`, linkQuery)} className={`flex-1 ${primaryButtonClassName}`}>{t("map.viewHome")}</Link>
       {!isOwner && <button type="button" aria-label={t(saved ? "listingCard.removeSaved" : "listingCard.save")} aria-pressed={saved} onClick={() => onToggleSave(listing.id)} className={iconButton}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" className="size-5"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
       </button>}
