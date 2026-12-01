@@ -28,7 +28,7 @@ export default function ListingInformation({ listing, mapHref }) {
       <div className="min-w-0"><dt className="text-xs leading-5 text-muted">{t("roomDetails.campusDistance")}</dt><dd className="mt-1 text-sm font-medium leading-6">{nearest ? t("roomDetails.distanceKm", { distance: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(nearest.distanceKm) }) : t("common.notSpecified")}</dd></div>
     </dl>
 
-    <ListingTrust listingId={listing.id} />
+    <ListingTrust listingId={listing.id} landlordId={listing.landlord_id} />
 
     <section aria-labelledby="about-home">
       <h2 id="about-home" className={headingClassName}>{t("roomDetails.aboutHeading")}</h2>

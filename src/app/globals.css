@@ -8,6 +8,9 @@
   --color-muted: var(--text-light);
   --color-accent: var(--pink);
   --color-line: var(--dark-border);
+  /* Status: "not verified" and other cautions. Separate from the brand accent. */
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
 }
 
 /* =========================================================
@@ -44,6 +47,8 @@
   --green: #218257;
   --yellow: #986a14;
   --blue: #3269ab;
+  --warn: #9a5a00;
+  --warn-soft: #fdf1d8;
   --shadow: 0 8px 24px rgba(22, 29, 34, .07);
 }
 
@@ -160,6 +165,8 @@ html:has([data-auth-layout]) {
   --border: #313941;
   --dark-border: #303840;
   --ink: #f6f7f8;
+  --warn: #f2b443;
+  --warn-soft: #33270f;
   --shadow: 0 20px 60px rgba(0, 0, 0, .22);
 }
 @media (prefers-color-scheme: dark) {
@@ -170,6 +177,7 @@ html:has([data-auth-layout]) {
     --pink-hover: #f04a69; --pink-light: #ff8da0; --off-white: #f6f7f8;
     --text-dark: #f6f7f8; --text-gray: #a8b2ba; --text-light: #aab5bd;
     --border: #313941; --dark-border: #303840; --ink: #f6f7f8;
+    --warn: #f2b443; --warn-soft: #33270f;
   }
 }
 

@@ -115,7 +115,8 @@
     "perMonth": "/ 月",
     "save": "保存首页",
     "removeSaved": "从已保存的房屋中移除",
-    "verified": "已验证"
+    "verified": "已验证",
+    "notVerified": "未验证"
   },
   "filters": {
     "typeAll": "所有房屋",

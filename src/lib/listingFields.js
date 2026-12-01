@@ -13,3 +13,11 @@ export function isListingVerified(listing) {
   const review = Array.isArray(listing?.listing_reviews) ? listing.listing_reviews[0] : listing?.listing_reviews;
   return review?.status === "approved";
 }
+
+// Mirrors listing_poster(): a landlord is verified when an approved verification was
+// decided after their last profile rename. Needs landlord(name_changed_at, verification_requests(...)).
+export function isLandlordVerified(landlord) {
+  const renamedAt = landlord?.name_changed_at ? Date.parse(landlord.name_changed_at) : -Infinity;
+  return (landlord?.verification_requests ?? []).some((request) =>
+    request.status === "approved" && Date.parse(request.reviewed_at ?? request.created_at) >= renamedAt);
+}

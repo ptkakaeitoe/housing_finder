@@ -115,7 +115,8 @@
     "perMonth": "/ month",
     "save": "Save home",
     "removeSaved": "Remove from saved homes",
-    "verified": "Verified"
+    "verified": "Verified",
+    "notVerified": "Not verified"
   },
   "filters": {
     "typeAll": "All homes",

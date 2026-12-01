@@ -98,7 +98,7 @@ function RoomDetails() {
       <header className="mb-6 mt-4">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
           <span className="text-muted">{t(`common.propertyType.${listing.property_type}`)}</span>
-          {isListingVerified(listing) && <VerifiedListingBadge />}
+          <VerifiedListingBadge verified={isListingVerified(listing)} />
           {isOwner && <span className={statusBadgeClassName}>{t("roomDetails.yourListingStatus", { status: t(`common.listingStatus.${listing.status}`) })}</span>}
         </div>
         <h1 className="mt-3 max-w-4xl break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{title}</h1>

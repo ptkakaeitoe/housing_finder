@@ -43,7 +43,7 @@ export default function HousingCard({ listing, saved = false, onToggleSave, acti
     <Link href={withQuery(`/rooms/${listing.id}`, linkQuery)} className={`flex flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${compact ? "flex-row gap-4 sm:flex-col sm:gap-0" : "flex-col"}`}>
       <div className={`relative shrink-0 overflow-hidden rounded-lg bg-surface-muted ${compact ? "aspect-[4/3] w-28 sm:aspect-[3/2] sm:w-auto" : "aspect-[3/2]"}`}>
         <img src={listingImageUrl(listing.image_path)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.025] motion-reduce:transform-none" />
-        {verified && <VerifiedListingBadge overlay compact={compact} />}
+        <VerifiedListingBadge verified={verified} overlay compact={compact} />
       </div>
       <div className={`flex min-w-0 flex-1 flex-col ${compact ? "sm:pt-3" : "pt-3"}`}>
         <h3 className="line-clamp-2 text-[15px] font-semibold leading-6 tracking-tight break-words text-ink group-hover:underline group-hover:underline-offset-4">{title}</h3>

@@ -115,7 +115,8 @@
     "perMonth": "/ เดือน",
     "save": "บันทึกบ้าน",
     "removeSaved": "ลบออกจากบ้านที่บันทึกไว้",
-    "verified": "ยืนยันแล้ว"
+    "verified": "ยืนยันแล้ว",
+    "notVerified": "ยังไม่ยืนยัน"
   },
   "filters": {
     "typeAll": "บ้านทุกหลัง",

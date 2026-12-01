@@ -18,7 +18,7 @@ export default function ManageListingsPage() {
   const [reviewReady, setReviewReady] = useState(false);
   const [reviewBusy, setReviewBusy] = useState(null);
   const [error, setError] = useState("");
-  async function refresh() { const { data, error: queryError } = await supabase.from("listings").select("*, landlord:profiles!listings_landlord_id_fkey(full_name)").order("created_at", { ascending: false }); setListings(data ?? []); setError(queryError?.message ?? ""); setLoading(false); }
+  async function refresh() { const { data, error: queryError } = await supabase.from("listings").select("*, landlord:profiles!listings_landlord_id_fkey(full_name,name_changed_at,verification_requests(status,reviewed_at,created_at))").order("created_at", { ascending: false }); setListings(data ?? []); setError(queryError?.message ?? ""); setLoading(false); }
   async function loadReviews() {
     const { data, error } = await supabase.from("listing_reviews").select("listing_id,status");
     setReviewReady(!error);

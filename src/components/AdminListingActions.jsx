@@ -2,7 +2,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { VerificationBadge } from './ListingTrust';
-import { getLocalizedTitle } from '../lib/listingFields';
+import { LandlordIdentityIcon } from './LandlordIdentityIcon';
+import { getLocalizedTitle, isLandlordVerified } from '../lib/listingFields';
 import { useLocale } from '../lib/i18n/LocaleContext';
 import { secondaryButtonClassName, statusBadgeClassName } from './uiStyles';
 
@@ -20,11 +21,15 @@ export default function AdminListingActions({ listing, review, ready, busy, onRe
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
   }, [open]);
+  const landlordVerified = isLandlordVerified(listing.landlord);
   function choose(action) { setOpen(false); trigger.current?.focus(); action(); }
   const itemClass = 'flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ink disabled:opacity-40';
   return <div className="space-y-3">
-    <div className="flex items-start justify-between gap-3"><p className="min-w-0 line-clamp-2 text-xs leading-5 break-words text-muted">{t("adminListingActions.listedBy", { name: listing.landlord?.full_name || t("adminListingActions.unnamedLandlord") })}</p><span className={`shrink-0 ${statusBadgeClassName}`}>{t(`common.listingStatus.${listing.status}`)}</span></div>
-    <VerificationBadge verified={review === 'approved'}>{!ready ? t("adminListingActions.reviewUnavailable") : review === 'approved' ? t("adminListingActions.verifiedByAdmin") : review === 'rejected' ? t("adminListingActions.notApproved") : t("adminListingActions.awaitingReview")}</VerificationBadge>
+    <div className="flex items-start justify-between gap-3"><p className="flex min-w-0 items-center gap-1.5 text-xs leading-5 break-words text-muted">
+      <LandlordIdentityIcon verified={landlordVerified} label={t(landlordVerified ? "listingTrust.identityVerified" : "listingTrust.identityNotVerified")} />
+      <span className="line-clamp-2">{t("adminListingActions.listedBy", { name: listing.landlord?.full_name || t("adminListingActions.unnamedLandlord") })}</span>
+    </p><span className={`shrink-0 ${statusBadgeClassName}`}>{t(`common.listingStatus.${listing.status}`)}</span></div>
+    <VerificationBadge verified={ready ? review === 'approved' : undefined}>{!ready ? t("adminListingActions.reviewUnavailable") : review === 'approved' ? t("adminListingActions.verifiedByAdmin") : review === 'rejected' ? t("adminListingActions.notApproved") : t("adminListingActions.awaitingReview")}</VerificationBadge>
     <div className="flex items-center gap-2">
       <Link href={`/rooms/${listing.id}`} className={`flex-1 ${secondaryButtonClassName}`}>{t("adminListingActions.reviewListing")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="size-4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></Link>
       <div ref={root} className="relative" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
