@@ -7,6 +7,7 @@ import { useAdmin } from "../lib/useAdmin";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { publicPageClassName, publicPageHeadingClassName, publicPageLinkClassName } from "../components/layoutStyles";
 import { primaryButtonClassName, secondaryButtonClassName, statusBadgeClassName } from "../components/uiStyles";
+import { notify } from "../lib/push";
 export default function VerificationDetailPage() {
   const { id } = useParams();
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function VerificationDetailPage() {
     const { data, error: updateError } = await supabase.from("verification_requests").update({ status, reviewed_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("id");
     if (updateError) setError(updateError.message);
     else if (!data?.length) setError(t("verificationDetail.alreadyReviewed"));
-    else { router.push("/admin-verifications"); return; }
+    else { notify("verification_reviewed", id); router.push("/admin-verifications"); return; }
     setBusy(false);
   }
   return <main className={`${publicPageClassName} text-ink`}>

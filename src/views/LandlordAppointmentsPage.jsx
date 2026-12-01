@@ -5,6 +5,7 @@ import { primaryButtonClassName, secondaryButtonClassName } from "../components/
 import { publicPageClassName, publicPageHeadingClassName } from "../components/layoutStyles";
 import { supabase } from "../lib/supabase";
 import { useLocale } from "../lib/i18n/LocaleContext";
+import { notify } from "../lib/push";
 
 export default function LandlordAppointmentsPage() {
   const { t } = useLocale();
@@ -32,7 +33,7 @@ export default function LandlordAppointmentsPage() {
     setBusyId(id); setError("");
     try {
       const { error: updateError } = await supabase.rpc("set_viewing_status", { request_id: id, next_status: status });
-      if (updateError) setError(updateError.message); else { window.dispatchEvent(new Event("viewing-requests-changed")); await refresh(); }
+      if (updateError) setError(updateError.message); else { notify("viewing_status", id); window.dispatchEvent(new Event("viewing-requests-changed")); await refresh(); }
     } finally { setBusyId(null); }
   }
   return <main className={publicPageClassName}>

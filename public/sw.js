@@ -5,8 +5,9 @@
 //   - /_next/static/*: cache first (file names are content-hashed and immutable).
 //   - Same-origin icons, brand and image assets: stale-while-revalidate.
 //   - API routes, Supabase, Google Maps and other cross-origin requests: untouched.
+//   - Push: shows notifications sent by /api/notify and opens their page when tapped.
 
-const VERSION = "v3";
+const VERSION = "v4";
 const STATIC_CACHE = `hf-static-${VERSION}`;
 const ASSET_CACHE = `hf-assets-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
@@ -90,3 +91,33 @@ async function staleWhileRevalidate(request, cacheName) {
     .catch(() => cached || Response.error());
   return cached || network;
 }
+
+// Payload from /api/notify: { title, body, url, tag }.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data?.text() }; }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "HousingFinder", {
+      body: data.body || "",
+      tag: data.tag,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url: typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/" },
+    }),
+  );
+});
+
+// Focus an open HousingFinder window on the notification's page, or open a new one.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+    if (open) {
+      await open.focus();
+      return open.navigate(target);
+    }
+    return self.clients.openWindow(target);
+  })());
+});

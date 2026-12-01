@@ -9,6 +9,7 @@ import { supabase, requireSupabase } from "../lib/supabase";
 import { getLocalizedTitle } from "../lib/listingFields";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { loginHref } from "../lib/loginRedirect";
+import { notify } from "../lib/push";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -69,9 +70,10 @@ function RequestForm() {
       if (!date || !time) throw new Error(t("requestViewing.chooseDateTimeError"));
       const preferredAt = new Date(`${date}T${time}`);
       if (!Number.isFinite(preferredAt.getTime()) || preferredAt <= new Date()) throw new Error(t("requestViewing.chooseFutureError"));
-      const { error: saveError } = await client.from("viewing_requests").insert({ listing_id: id, student_id: user.id, preferred_at: preferredAt.toISOString(), message: String(form.get("message") ?? "") });
+      const { data: created, error: saveError } = await client.from("viewing_requests").insert({ listing_id: id, student_id: user.id, preferred_at: preferredAt.toISOString(), message: String(form.get("message") ?? "") }).select("id").single();
       if (saveError?.code === "23505") throw new Error(t("requestViewing.alreadyPending"));
       if (saveError) throw saveError;
+      notify("viewing_requested", created.id);
       // Keep the button disabled while navigating away.
       router.push("/appointments");
       return;

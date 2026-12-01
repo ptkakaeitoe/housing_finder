@@ -7,6 +7,7 @@ import { useAdmin } from "../lib/useAdmin";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { publicPageClassName, publicPageHeadingClassName } from "../components/layoutStyles";
 import { quietButtonClassName } from "../components/uiStyles";
+import { removePushOnSignOut } from "../lib/push";
 export default function AdminDashboardPage() {
   const { t } = useLocale();
   const admin = useAdmin();
@@ -51,6 +52,7 @@ export default function AdminDashboardPage() {
     setSigningOut(true);
     setSignOutError("");
     try {
+      await removePushOnSignOut();
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       router.replace("/");
