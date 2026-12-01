@@ -4,18 +4,18 @@ import { useState } from "react";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { authInputClassName, authLabelClassName, authSubmitClassName } from "../views/authStyles";
 
-export function AuthField({ id, label, ...props }) {
+export function AuthField({ id, label, compact = false, ...props }) {
   return <div className="min-w-0">
-    <label htmlFor={id} className={authLabelClassName}>{label}</label>
+    <label htmlFor={id} className={compact ? `${authLabelClassName} lg:mb-1 lg:text-xs lg:leading-4` : authLabelClassName}>{label}</label>
     <input id={id} className={`${authInputClassName} px-3`} {...props} />
   </div>;
 }
 
-export function AuthPasswordField({ id, label, ...props }) {
+export function AuthPasswordField({ id, label, compact = false, ...props }) {
   const { t } = useLocale();
   const [visible, setVisible] = useState(false);
   return <div className="min-w-0">
-    <label htmlFor={id} className={authLabelClassName}>{label}</label>
+    <label htmlFor={id} className={compact ? `${authLabelClassName} lg:mb-1 lg:text-xs lg:leading-4` : authLabelClassName}>{label}</label>
     <div className="relative">
       <input id={id} type={visible ? "text" : "password"} className={`${authInputClassName} pl-3 pr-12`} {...props} />
       <button type="button" onClick={() => setVisible((value) => !value)} aria-controls={id} aria-pressed={visible}

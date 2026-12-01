@@ -36,6 +36,8 @@ drop policy if exists "Admins delete listing images" on storage.objects;
 drop trigger if exists on_auth_user_created on auth.users;
 
 drop table if exists
+  public.push_notifications_sent,
+  public.push_subscriptions,
   public.listing_reviews,
   public.verification_requests,
   public.viewing_requests,
@@ -529,6 +531,64 @@ create policy "Admins delete listing images" on storage.objects for delete to au
 
 -- 6. Cascading listing deletes look up saves by listing.
 create index saved_listings_listing_idx on public.saved_listings(listing_id);
+
+notify pgrst, 'reload schema';
+
+-- Source: supabase/migrations/20261201000001_profile_phone.sql
+-- Phone number collected at registration. Stored as digits with an optional leading +
+-- (e.g. +66812345678 or 0812345678). Visible only to the account owner and admins,
+-- like the rest of the profile row.
+alter table public.profiles add column phone text
+  check (phone is null or phone ~ '^\+?[0-9]{8,15}$');
+
+-- Users may edit their own phone number, alongside their name.
+grant update(full_name, phone) on public.profiles to authenticated;
+
+-- Save the phone number passed in sign-up metadata. An invalid value is dropped
+-- rather than failing the whole sign-up; the app validates it before sending.
+create or replace function public.create_profile() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare cleaned text := regexp_replace(coalesce(new.raw_user_meta_data->>'phone', ''), '[^0-9+]', '', 'g');
+begin
+  insert into public.profiles(id, full_name, role, phone)
+  values (new.id, coalesce(new.raw_user_meta_data->>'full_name',''),
+    case when new.raw_user_meta_data->>'role' = 'landlord' then 'landlord' else 'student' end,
+    case when cleaned ~ '^\+?[0-9]{8,15}$' then cleaned end);
+  return new;
+end; $$;
+
+notify pgrst, 'reload schema';
+
+-- Source: supabase/migrations/20261201000002_push_notifications.sql
+-- One row per browser/device a user enabled notifications on.
+create table public.push_subscriptions (
+  endpoint text primary key check (endpoint like 'https://%' and char_length(endpoint) <= 1000),
+  user_id uuid not null references public.profiles(id) on delete cascade default auth.uid(),
+  p256dh text not null check (char_length(p256dh) <= 200),
+  auth text not null check (char_length(auth) <= 100),
+  locale text not null default 'en' check (locale in ('en','th','my','zh')),
+  created_at timestamptz not null default now()
+);
+create index push_subscriptions_user_idx on public.push_subscriptions(user_id);
+alter table public.push_subscriptions enable row level security;
+revoke all on public.push_subscriptions from anon, authenticated;
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+create policy "Own push subscriptions" on public.push_subscriptions for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "Active accounts only" on public.push_subscriptions as restrictive for all to authenticated
+  using (public.has_active_account()) with check (public.has_active_account());
+
+-- Each event is sent at most once, so the notify route can't be used to spam someone.
+-- Server-only (service role); no client access.
+create table public.push_notifications_sent (
+  event text not null,
+  entity_id uuid not null,
+  state text not null,
+  sent_at timestamptz not null default now(),
+  primary key (event, entity_id, state)
+);
+alter table public.push_notifications_sent enable row level security;
+revoke all on public.push_notifications_sent from anon, authenticated;
 
 notify pgrst, 'reload schema';
 

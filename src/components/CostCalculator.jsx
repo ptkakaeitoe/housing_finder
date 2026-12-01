@@ -47,8 +47,8 @@ export default function CostCalculator({ listing }) {
     <button type="button" onClick={() => { reset(); setOpen(true); }} className={secondaryButtonClassName}>{t("calculator.button")}</button>
     {open && <dialog ref={dialog} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} onCancel={() => setOpen(false)} onClick={event => { if (event.target === event.currentTarget) setOpen(false); }} className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-xl bg-canvas p-5 text-ink shadow-xl backdrop:bg-black/30">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1"><h2 id={`${id}-title`} className="text-lg font-semibold">{t("calculator.button")}</h2><p className="mt-1 line-clamp-2 text-xs leading-5 break-words text-muted">{getLocalizedTitle(listing, locale)}</p></div>
-        <button autoFocus type="button" onClick={() => setOpen(false)} aria-label={t("calculator.close")} className="flex size-11 shrink-0 items-center justify-center rounded-lg text-xl text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-ink">×</button>
+        <div className="min-w-0 flex-1"><h2 id={`${id}-title`} autoFocus tabIndex={-1} className="text-lg font-semibold outline-none">{t("calculator.button")}</h2><p className="mt-1 line-clamp-2 text-xs leading-5 break-words text-muted">{getLocalizedTitle(listing, locale)}</p></div>
+        <button type="button" onClick={() => setOpen(false)} aria-label={t("calculator.close")} className="flex size-11 shrink-0 items-center justify-center rounded-lg text-xl text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-ink">×</button>
       </div>
       <div aria-live="polite" className="mt-3 flex flex-wrap items-center justify-between gap-3 py-3">
         <div><p className="text-xs text-muted">{t("calculator.total")}</p><p className="mt-1 text-xs text-muted">{t("calculator.rent")} {format(listing.monthly_rent)}</p></div>

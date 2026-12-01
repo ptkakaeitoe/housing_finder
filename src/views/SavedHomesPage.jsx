@@ -7,6 +7,7 @@ import { publicPageClassName, publicPageHeadingClassName, publicPageLinkClassNam
 import { supabase } from "../lib/supabase";
 import { useSavedListings } from "../lib/useSavedListings";
 import { useLocale } from "../lib/i18n/LocaleContext";
+import { LISTING_REVIEW_EMBED } from "../lib/listingFields";
 
 const inlineLinkClassName = "font-medium text-ink underline decoration-line underline-offset-4 hover:opacity-80";
 
@@ -23,7 +24,7 @@ export default function SavedHomesPage() {
     let active = true;
     (async () => {
       const { data, error: loadError } = await supabase.from("saved_listings")
-        .select("created_at, listings(*)")
+        .select(`created_at, listings(*,${LISTING_REVIEW_EMBED})`)
         .eq("student_id", userId)
         .order("created_at", { ascending: false });
       if (!active) return;

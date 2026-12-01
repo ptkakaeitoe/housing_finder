@@ -10,6 +10,7 @@ import { publicContainerClassName } from "./layoutStyles";
 
 export default function AuthLayout({ mode, title, description, landlord = false, showAccountSwitch = true, children }) {
   const { t } = useLocale();
+  const registration = mode === "register";
   const steps = landlord
     ? ["auth.guideList", "auth.guideDetails", "auth.guideManage"]
     : ["auth.guideExplore", "auth.guideCompare", "auth.guideVisit"];
@@ -29,22 +30,22 @@ export default function AuthLayout({ mode, title, description, landlord = false,
         </header>
       </ViewTransition>
 
-      <main className={`${publicContainerClassName} grid min-w-0 content-start pt-10 pb-[max(1rem,env(safe-area-inset-bottom))] lg:flex-1 lg:grid-cols-[minmax(0,1fr)_400px] lg:content-center lg:items-start lg:gap-x-[72px] lg:pt-8 lg:pb-16`}>
+      <main className={`${publicContainerClassName} grid min-w-0 content-start pt-10 pb-[max(1rem,env(safe-area-inset-bottom))] lg:flex-1 lg:grid-cols-[minmax(0,1fr)_400px] lg:content-center lg:items-start lg:gap-x-[72px] ${registration ? "lg:py-2" : "lg:pt-8 lg:pb-16"}`}>
         <ViewTransition key={mode} name="auth-form" share="auth-form" default="none">
           <section aria-labelledby="auth-title" className="mx-auto w-full min-w-0 max-w-[400px] text-center sm:text-left lg:col-start-2 lg:row-start-1 lg:mx-0">
-            <div className="pb-7">
+            <div className={registration ? "pb-7 lg:pb-3" : "pb-7"}>
               <h1 id="auth-title" className="text-[28px] font-semibold leading-9 tracking-[-.035em] sm:text-[32px] sm:leading-10">{title}</h1>
               {subtitle && <p className="mt-3 text-sm leading-6 text-muted sm:mt-2">{subtitle}</p>}
             </div>
             {children}
-            {showAccountSwitch && <div className="mt-3 flex min-h-9 flex-wrap items-center justify-center gap-x-1.5 text-xs sm:gap-x-2 sm:text-[13px] lg:mt-5 lg:min-h-11">
+            {showAccountSwitch && <div className={`mt-3 flex min-h-9 flex-wrap items-center justify-center gap-x-1.5 text-xs sm:gap-x-2 sm:text-[13px] ${registration ? "lg:mt-2" : "lg:mt-5 lg:min-h-11"}`}>
               {(mode === "register" || mode === "login") && <span className="text-muted">{t(mode === "register" ? "auth.alreadyHaveAccount" : "auth.newToHousingFinder")}</span>}
               <Link href={mode === "login" ? "/register" : "/login"} prefetch
-                className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-ink underline-offset-4 hover:underline lg:min-h-11">
+                className={`inline-flex min-h-9 items-center gap-1.5 font-semibold text-ink underline-offset-4 hover:underline ${registration ? "" : "lg:min-h-11"}`}>
                 {t(mode === "login" ? "common.createAccount" : "common.signIn")}<span aria-hidden="true">→</span>
               </Link>
             </div>}
-            <Link href="/" className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-transparent px-4 py-3 text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none">
+            <Link href="/" className={`mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-transparent px-4 py-3 text-sm font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none ${registration ? "lg:mt-1 lg:min-h-11 lg:py-2" : ""}`}>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-[18px] shrink-0"><circle cx="12" cy="12" r="9" /><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" /></svg>
               {t("auth.exploreAsGuest")}<span aria-hidden="true">↗</span>
             </Link>

@@ -182,7 +182,7 @@ export default function Navbar() {
             const pending = link.href === "/landlord-appointments" ? pendingViewings : 0;
             return <li key={link.href} className="min-w-0">
               <Link href={link.href} aria-current={active ? "page" : undefined} onClick={closeMenu} className={mobileItemClassName}>
-                <MobileNavContent icon={link.key} active={active} label={t(link.key === "nav.appointments" ? "appointments.heading" : link.key)} pending={pending} t={t} />
+                <MobileNavContent icon={link.key} active={active} label={t(link.key === "nav.appointments" ? "appointments.heading" : link.key === "nav.myListings" ? "nav.myListingsShort" : link.key)} pending={pending} t={t} />
               </Link>
             </li>;
           })}
@@ -224,7 +224,7 @@ function MobileNavContent({ icon, label, active, pending = 0, t }) {
       <NavigationIcon name={icon} className="size-5 shrink-0" />
       {pending > 0 && <span className={`absolute -top-1 -right-1 inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-semibold leading-4 ${active ? "bg-canvas text-ink" : "bg-ink text-canvas"}`} aria-label={t("nav.pendingViewingRequests", { count: pending })}>{pending > 99 ? "99+" : pending}</span>}
     </span>
-    <span className={`line-clamp-2 max-w-full text-center text-[11px] leading-4 [overflow-wrap:anywhere] ${active ? "font-semibold text-ink" : "font-medium text-muted"}`}>{label}</span>
+    <span className={`max-w-full truncate text-center text-[11px] leading-4 ${active ? "font-semibold text-ink" : "font-medium text-muted"}`}>{label}</span>
   </>;
 }
 

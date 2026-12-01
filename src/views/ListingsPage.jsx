@@ -35,7 +35,7 @@ export default function ListingsPage() {
       <Link href="/listings/add" className={primaryButtonClassName}>{t("myListings.addListing")}</Link>
     </div>
     {error && <p role="alert" className="mt-6 text-sm text-accent">{error}</p>}
-    {loading ? <p role="status" className="mt-8 text-sm text-muted">{t("myListings.loadingListings")}</p> : listings.length ? <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{listings.map((listing) => <HousingCard key={listing.id} listing={listing} action={
+    {loading ? <p role="status" className="mt-8 text-sm text-muted">{t("myListings.loadingListings")}</p> : listings.length ? <div className="mt-6 grid divide-y divide-line sm:mt-8 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:divide-y-0 lg:grid-cols-3 [&>*]:py-4 sm:[&>*]:py-0">{listings.map((listing) => <HousingCard key={listing.id} compact listing={listing} action={
       <div className="flex flex-wrap items-center gap-1">
         <span className={statusBadgeClassName}>{t(`common.listingStatus.${listing.status}`)}</span>
         <div className="ml-auto flex flex-wrap items-center gap-1">

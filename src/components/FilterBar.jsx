@@ -152,18 +152,19 @@ export default function FilterBar({
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:hidden">
+      {/* Phones: both pickers share one row; their placeholders ("Any university", "All homes") name them, so the labels are for screen readers. */}
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:hidden">
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-muted">{t("filters.university")}</span>
+          <span className="sr-only">{t("filters.university")}</span>
           <Picker heading={t("filters.university")} value={universitySlug} onChange={setUniversitySlug} items={universityItems} placeholder={t("filters.anyUniversity")} variant="block" panelWidth="16rem" />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-muted">{t("filters.type")}</span>
+          <span className="sr-only">{t("filters.type")}</span>
           <Picker heading={t("filters.type")} value={type} onChange={setType} items={typeItems} placeholder={t("filters.typeAll")} variant="block" panelWidth="11rem" />
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2.5">
+      <div className="mt-3 flex flex-wrap items-center gap-2.5 sm:mt-4">
         <div ref={filtersRef} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFiltersOpen(false); }} className="relative">
           <Chip selected={activeFilterCount > 0 || filtersOpen} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)}>
             <span className="inline-flex items-center gap-1.5"><SlidersIcon />{t("filters.filtersChip")}{activeFilterCount > 0 && <span className="ml-0.5 rounded bg-canvas/15 px-1.5 py-0.5 text-xs font-medium">{activeFilterCount}</span>}</span>

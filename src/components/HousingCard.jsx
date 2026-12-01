@@ -4,7 +4,8 @@ import Link from "next/link";
 import { listingImageUrl } from "../lib/supabase";
 import { money } from "../lib/listingCosts";
 import { listingDistance, withQuery } from "../lib/useListingFilters";
-import { getLocalizedTitle } from "../lib/listingFields";
+import { getLocalizedTitle, isListingVerified } from "../lib/listingFields";
+import { VerifiedListingBadge } from "./VerifiedListingBadge";
 import { useLocale } from "../lib/i18n/LocaleContext";
 
 function HeartIcon({ filled }) {
@@ -18,12 +19,14 @@ function HeartIcon({ filled }) {
 // `onToggleSave` should only be passed for visitors/students (see
 // useSavedListings().canSave); without it no heart is shown. `university`
 // measures distance to that campus instead of the listing's nearest one, and
-// `linkQuery` carries the current filters to the room page.
-export default function HousingCard({ listing, saved = false, onToggleSave, action, isOwner = false, university = null, linkQuery = "" }) {
+// `linkQuery` carries the current filters to the room page. `compact` shows a
+// thumbnail row on phones (for management lists) and the normal card from sm up.
+export default function HousingCard({ listing, saved = false, onToggleSave, action, isOwner = false, university = null, linkQuery = "", compact = false }) {
   const { t, locale } = useLocale();
   const nearest = listingDistance(listing, university);
   const canSave = Boolean(onToggleSave) && !isOwner;
   const title = getLocalizedTitle(listing, locale);
+  const verified = isListingVerified(listing);
   const details = [
     isOwner ? t("listingCard.listedByYou") : null,
     t(`common.propertyType.${listing.property_type}`),
@@ -37,11 +40,12 @@ export default function HousingCard({ listing, saved = false, onToggleSave, acti
   }
 
   return <article className="group relative flex h-full min-w-0 flex-col text-ink">
-    <Link href={withQuery(`/rooms/${listing.id}`, linkQuery)} className="flex flex-1 flex-col rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
-      <div className="relative aspect-[3/2] shrink-0 overflow-hidden rounded-lg bg-surface-muted">
+    <Link href={withQuery(`/rooms/${listing.id}`, linkQuery)} className={`flex flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${compact ? "flex-row gap-4 sm:flex-col sm:gap-0" : "flex-col"}`}>
+      <div className={`relative shrink-0 overflow-hidden rounded-lg bg-surface-muted ${compact ? "aspect-[4/3] w-28 sm:aspect-[3/2] sm:w-auto" : "aspect-[3/2]"}`}>
         <img src={listingImageUrl(listing.image_path)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.025] motion-reduce:transform-none" />
+        {verified && <VerifiedListingBadge overlay compact={compact} />}
       </div>
-      <div className="flex flex-1 flex-col pt-3">
+      <div className={`flex min-w-0 flex-1 flex-col ${compact ? "sm:pt-3" : "pt-3"}`}>
         <h3 className="line-clamp-2 text-[15px] font-semibold leading-6 tracking-tight break-words text-ink group-hover:underline group-hover:underline-offset-4">{title}</h3>
         <p className="mt-1 truncate text-xs leading-5 text-muted" title={details}>{details}</p>
         <p className="mt-2 text-sm text-ink"><span className="font-semibold tabular-nums">{money(listing.monthly_rent, locale)}</span> <span className="text-xs text-muted">{t("listingCard.perMonth")}</span></p>
@@ -56,6 +60,6 @@ export default function HousingCard({ listing, saved = false, onToggleSave, acti
         >
           <HeartIcon filled={saved} />
         </button>}
-    {action && <div className="mt-4">{action}</div>}
+    {action && <div className={compact ? "mt-2 sm:mt-4" : "mt-4"}>{action}</div>}
   </article>;
 }

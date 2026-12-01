@@ -137,8 +137,8 @@ export default function ListingForm({ edit = false }) {
       <label className={`${fieldClass} sm:col-span-2`}>{t("listingForm.minimumLease")}<select className={selectClass} name="lease_duration_months" defaultValue={listing?.lease_duration_months ?? ""}><option value="">{t("listingForm.noMinimum")}</option><option value="1">{t("roomDetails.leaseMonths", { count: 1 })}</option><option value="3">{t("roomDetails.leaseMonths", { count: 3 })}</option><option value="6">{t("roomDetails.leaseMonths", { count: 6 })}</option><option value="12">{t("roomDetails.leaseMonths", { count: 12 })}</option></select></label>
       <ListingCostsForm key={listing?.id ?? "new-costs"} listing={listing} />
       <label className={`${fieldClass} sm:col-span-2`}>{t("listingForm.address")}<input className={inputClass} name="address" required defaultValue={listing?.address ?? ""} placeholder={t("listingForm.addressPlaceholder")} /></label>
-      <label className={fieldClass}>{t("listingForm.latitude")}<input className={inputClass} type="number" step="any" min="-90" max="90" required value={coords.latitude} onChange={(e) => updateCoords({ ...coords, latitude: e.target.value })} /></label>
-      <label className={fieldClass}>{t("listingForm.longitude")}<input className={inputClass} type="number" step="any" min="-180" max="180" required value={coords.longitude} onChange={(e) => updateCoords({ ...coords, longitude: e.target.value })} /></label>
+      <div className="grid grid-cols-2 gap-x-4 sm:col-span-2 sm:gap-x-6"><label className={fieldClass}>{t("listingForm.latitude")}<input className={inputClass} type="number" step="any" min="-90" max="90" required value={coords.latitude} onChange={(e) => updateCoords({ ...coords, latitude: e.target.value })} /></label>
+      <label className={fieldClass}>{t("listingForm.longitude")}<input className={inputClass} type="number" step="any" min="-180" max="180" required value={coords.longitude} onChange={(e) => updateCoords({ ...coords, longitude: e.target.value })} /></label></div>
       <div className="sm:col-span-2"><LocationPicker latitude={coords.latitude} longitude={coords.longitude} onChange={updateCoords} /></div>
       <button type="button" className={`justify-self-start sm:col-span-2 ${quietButtonClassName}`} onClick={() => navigator.geolocation?.getCurrentPosition((position) => updateCoords({ latitude: position.coords.latitude, longitude: position.coords.longitude }), () => setError(t("listingForm.locationUnavailable")))}>{t("listingForm.useCurrentLocation")}</button>
       <label className={`${fieldClass} sm:col-span-2`}>{t("listingForm.nearestUniversity")}<select className={selectClass} value={universityId} onChange={(e) => { setUniversityTouched(true); setUniversityId(e.target.value); }}><option value="">{t("listingForm.noCampus")}</option>{universities.map((u) => <option key={u.id} value={u.id}>{u.name} — {u.city}</option>)}</select></label>
@@ -164,7 +164,10 @@ export default function ListingForm({ edit = false }) {
         <p className="mt-2 text-xs text-muted">{t("listingForm.photoCount", { count: photos.length })}</p>
       </section>
       {error && <p role="alert" className="text-sm text-accent sm:col-span-2">{error}</p>}
-      <button type="submit" disabled={busy} className={`${primaryButtonClassName} min-h-12 sm:col-span-2`}>{busy ? t("listingForm.saving") : edit ? t("listingForm.saveChanges") : t("listingForm.publishListing")}</button>
+      {/* Phones: the save button stays visible above the bottom navigation while scrolling this long form. */}
+      <div className="sticky bottom-[calc(4.5rem+1px+env(safe-area-inset-bottom))] z-30 -mx-5 border-t border-line bg-canvas/95 px-5 py-3 backdrop-blur-lg sm:static sm:col-span-2 sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none md:bottom-auto">
+      <button type="submit" disabled={busy} className={`${primaryButtonClassName} min-h-12 w-full`}>{busy ? t("listingForm.saving") : edit ? t("listingForm.saveChanges") : t("listingForm.publishListing")}</button>
+      </div>
     </form>}
   </main>;
 }

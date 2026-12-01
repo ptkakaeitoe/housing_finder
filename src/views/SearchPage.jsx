@@ -32,7 +32,7 @@ function ExploreContent() {
   }
 
   return <main className={publicPageClassName}>
-    <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <h1 className={publicPageHeadingClassName}>{t("search.heading", { university: selectedUniversity ? selectedUniversity.shortName : t("search.yourUniversity") })}</h1>
       <Link href={withQuery("/map", queryString)} className={publicPageLinkClassName}>{t("search.viewMap")}</Link>
     </div>
@@ -47,7 +47,7 @@ function ExploreContent() {
       onClearAll={clearAll}
     />
     {savedError && <p role="alert" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-accent">{t("search.savedLoadError")}<button type="button" onClick={reloadSaved} className="min-h-11 font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">{t("common.retry")}</button></p>}
-    <div className="mb-6 mt-10 flex items-baseline justify-between" role="status" aria-live="polite"><span className="text-sm text-muted">{loading ? t("common.loading") : error ? t("search.resultsUnavailable") : t("search.placeCount", { count: visible.length })}</span></div>
+    <div className="mb-4 mt-6 flex items-baseline justify-between sm:mb-6 sm:mt-10" role="status" aria-live="polite"><span className="text-sm text-muted">{loading ? t("common.loading") : error ? t("search.resultsUnavailable") : t("search.placeCount", { count: visible.length })}</span></div>
     {error ? <div role="alert" className="py-8">
       <h2 className="text-lg font-semibold text-ink">{t("search.resultsUnavailable")}</h2>
       <p className="mt-2 text-sm text-muted">{error}</p>

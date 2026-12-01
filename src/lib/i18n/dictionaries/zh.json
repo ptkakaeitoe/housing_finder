@@ -97,7 +97,8 @@
     "toggleNavigation": "切换导航",
     "toggleNavigationPending": "切换导航，{{count}} 待处理的查看请求",
     "pendingViewingRequests": "{{count}} 待处理的查看请求",
-    "primaryNavigation": "主导航"
+    "primaryNavigation": "主导航",
+    "myListingsShort": "房源"
   },
   "home": {
     "headingLine1": "找个地方",
@@ -113,7 +114,8 @@
     "distanceFromUniversity": "距 {{university}} 公里",
     "perMonth": "/ 月",
     "save": "保存首页",
-    "removeSaved": "从已保存的房屋中移除"
+    "removeSaved": "从已保存的房屋中移除",
+    "verified": "已验证"
   },
   "filters": {
     "typeAll": "所有房屋",
@@ -233,7 +235,10 @@
     "signInButton": "登入",
     "newToHousingFinder": "首次使用 HousingFinder？",
     "createAccount": "创建账户",
-    "exploreAsGuest": "以访客身份探索"
+    "exploreAsGuest": "以访客身份探索",
+    "phoneNumber": "电话号码",
+    "phonePlaceholder": "例如 081 234 5678",
+    "phoneInvalid": "请输入有效的电话号码（8–15 位数字，可以 + 开头）。"
   },
   "theme": {
     "switchToLight": "切换到浅色模式",
@@ -450,7 +455,9 @@
     "signOut": "登出",
     "accountUnavailableError": "目前无法查看账户详情。",
     "enterFullNameError": "请输入您的全名。",
-    "nameUpdated": "您的姓名已更新。"
+    "nameUpdated": "您的姓名已更新。",
+    "detailsUpdated": "你的资料已更新。",
+    "phoneMissing": "尚未添加。选择“编辑”即可添加。"
   },
   "listingForm": {
     "editHeading": "编辑您的列表",
@@ -684,5 +691,33 @@
   "errorPage": {
     "label": "错误",
     "heading": "出了点问题。"
+  },
+  "push": {
+    "testTitle": "通知已开启",
+    "testBody": "你会在这里收到看房预约和身份验证的最新消息。",
+    "viewingRequestedTitle": "新的看房预约",
+    "viewingRequestedBody": "有学生想在 {{date}} 看 {{home}}。",
+    "viewingAcceptedTitle": "看房已确认",
+    "viewingAcceptedBody": "你在 {{date}} 看 {{home}} 的预约已被接受。",
+    "viewingDeclinedTitle": "看房被拒绝",
+    "viewingDeclinedBody": "你在 {{date}} 看 {{home}} 的预约已被拒绝。",
+    "verificationApprovedTitle": "你已通过验证",
+    "verificationApprovedBody": "你的身份验证已通过，你的房源现在会显示认证标志。",
+    "verificationRejectedTitle": "验证未通过",
+    "verificationRejectedBody": "你的身份验证未通过。你可以在个人资料中重新提交申请。"
+  },
+  "notifications": {
+    "heading": "通知",
+    "description": "当有看房预约或预约得到回复，或你的身份验证被审核时，在此设备上接收通知。",
+    "enable": "开启通知",
+    "disable": "关闭",
+    "enabled": "此设备已开启通知。",
+    "sendTest": "发送测试通知",
+    "testSent": "已发送，几秒内应该就会收到。",
+    "unsupported": "此浏览器不支持通知。",
+    "iosInstall": "在 iPhone 上，请先将 HousingFinder 添加到主屏幕（分享 → 添加到主屏幕），然后从主屏幕打开并开启通知。",
+    "denied": "此网站的通知已被阻止。请在浏览器设置中允许后重试。",
+    "error": "无法更改通知设置，请重试。",
+    "devOnly": "通知仅在已安装或已部署的应用中可用，开发模式下不可用。"
   }
 }
