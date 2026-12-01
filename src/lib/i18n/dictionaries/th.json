@@ -301,7 +301,21 @@
     "heading": "ภาพรวมผู้ดูแลระบบ",
     "landlordVerifications": "การยืนยันตัวตนที่รอตรวจสอบ",
     "viewingRequests": "คำขอรับชม",
-    "view": "ดู →"
+    "view": "ดู →",
+    "needsAttention": "รอดำเนินการ",
+    "listingsAwaitingReview": "ประกาศที่รอตรวจสอบ",
+    "pendingViewings": "คำขอนัดดูห้องที่รอตอบ",
+    "people": "ผู้ใช้",
+    "students": "นักศึกษา",
+    "landlords": "เจ้าของที่พัก",
+    "verifiedCount": "ยืนยันแล้ว {{count}}",
+    "newThisWeek": "ใหม่สัปดาห์นี้",
+    "suspended": "ถูกระงับ",
+    "approved": "อนุมัติแล้ว",
+    "total": "ทั้งหมด",
+    "acceptanceRate": "อัตราการตอบรับ",
+    "recentSignups": "สมัครล่าสุด",
+    "noSignups": "ยังไม่มีผู้สมัคร"
   },
   "listingDeletion": {
     "description": "“{{title}}” พร้อมคำขอนัดดูและรายการบันทึกที่เกี่ยวข้องจะถูกลบอย่างถาวร และไม่สามารถกู้คืนได้"

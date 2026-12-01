@@ -305,7 +305,21 @@
     "heading": "Admin overview",
     "landlordVerifications": "Pending verifications",
     "viewingRequests": "Viewing requests",
-    "view": "View →"
+    "view": "View →",
+    "needsAttention": "Needs attention",
+    "listingsAwaitingReview": "Listings awaiting review",
+    "pendingViewings": "Pending viewing requests",
+    "people": "People",
+    "students": "Students",
+    "landlords": "Landlords",
+    "verifiedCount": "{{count}} verified",
+    "newThisWeek": "New this week",
+    "suspended": "Suspended",
+    "approved": "Approved",
+    "total": "Total",
+    "acceptanceRate": "Acceptance rate",
+    "recentSignups": "Recent sign-ups",
+    "noSignups": "No sign-ups yet."
   },
   "listingDeletion": {
     "description": "“{{title}}” and its related viewing and saved records will be permanently removed. This cannot be undone."

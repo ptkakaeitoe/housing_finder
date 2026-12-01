@@ -301,7 +301,21 @@
     "heading": "管理员概览",
     "landlordVerifications": "待审核的验证",
     "viewingRequests": "查看请求",
-    "view": "查看 →"
+    "view": "查看 →",
+    "needsAttention": "待处理",
+    "listingsAwaitingReview": "待审核房源",
+    "pendingViewings": "待回复的看房预约",
+    "people": "用户",
+    "students": "学生",
+    "landlords": "房东",
+    "verifiedCount": "已验证 {{count}} 位",
+    "newThisWeek": "本周新增",
+    "suspended": "已停用",
+    "approved": "已批准",
+    "total": "总数",
+    "acceptanceRate": "接受率",
+    "recentSignups": "最近注册",
+    "noSignups": "暂无注册用户。"
   },
   "listingDeletion": {
     "description": "“{{title}}”及其相关看房申请和收藏记录将被永久删除，此操作无法撤销。"
