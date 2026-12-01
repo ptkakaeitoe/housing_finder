@@ -552,9 +552,12 @@
     "send": "Send request",
     "loading": "Loading…",
     "studentsOnly": "Viewing requests are for student accounts. Sign in with a student account to request a viewing.",
-    "alreadyPending": "You already have a pending request for this home.",
+    "alreadyPending": "You already have a request waiting for the landlord's reply.",
     "listingUnavailable": "This home isn't available. Choose another home from Explore.",
-    "listingLoadError": "We couldn't load this home. Check your connection and try again."
+    "listingLoadError": "We couldn't load this home. Check your connection and try again.",
+    "alreadyAccepted": "Your viewing for this home is already confirmed. Message the landlord to change the details.",
+    "openChat": "Open chat",
+    "seeViewings": "See your viewings"
   },
   "reports": {
     "heading": "Viewing activity",
@@ -702,7 +705,8 @@
     "savedToHomes": "♥ Saved to your homes",
     "saveThisHome": "♡ Save this home",
     "studentOnly": "Viewing requests are available to student accounts.",
-    "seeOnMap": "See on map ↗"
+    "seeOnMap": "See on map ↗",
+    "viewingRequested": "Viewing requested"
   },
   "errorPage": {
     "label": "Error",

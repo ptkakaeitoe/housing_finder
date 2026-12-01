@@ -548,9 +548,12 @@
     "send": "发送请求",
     "loading": "加载中…",
     "studentsOnly": "仅学生账户可以预约看房。请使用学生账户登录后再预约。",
-    "alreadyPending": "您已有一个待处理的此房源看房请求。",
+    "alreadyPending": "你已有一个正在等待房东回复的预约。",
     "listingUnavailable": "该房源不可用。请从“探索”中选择其他房源。",
-    "listingLoadError": "无法加载该房源。请检查网络连接后重试。"
+    "listingLoadError": "无法加载该房源。请检查网络连接后重试。",
+    "alreadyAccepted": "你对这套房源的看房已确认。如需更改细节，请给房东发消息。",
+    "openChat": "打开聊天",
+    "seeViewings": "查看我的预约"
   },
   "reports": {
     "heading": "查看活动",
@@ -698,7 +701,8 @@
     "savedToHomes": "♥ 已保存到您的主页",
     "saveThisHome": "♡ 保存此房源",
     "studentOnly": "学生账户可以申请观看权限。",
-    "seeOnMap": "查看地图↗"
+    "seeOnMap": "查看地图↗",
+    "viewingRequested": "已申请看房"
   },
   "updatePassword": {
     "heading": "新密码",

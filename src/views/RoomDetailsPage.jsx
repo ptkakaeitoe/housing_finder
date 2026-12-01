@@ -13,6 +13,7 @@ import { VerifiedListingBadge } from "../components/VerifiedListingBadge";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { filterQueryFrom, withQuery } from "../lib/useListingFilters";
 import { loginHref } from "../lib/loginRedirect";
+import { activeViewingHref, findActiveViewing } from "../lib/activeViewing";
 import { playSound } from "../lib/sounds";
 
 function RoomDetails() {
@@ -28,6 +29,8 @@ function RoomDetails() {
   const [role, setRole] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
+  // A pending or upcoming accepted viewing replaces "Request a viewing" with a link to it.
+  const [existingViewing, setExistingViewing] = useState(null);
   const carousel = useRef(null);
   const [error, setError] = useState("");
   // i18n key of a load failure; translated at render so a language change
@@ -35,7 +38,7 @@ function RoomDetails() {
   const [loadError, setLoadError] = useState("");
   useEffect(() => {
     let active = true;
-    setListing(null); setSaved(false); setUserId(null); setRole(null); setAuthReady(false); setActivePhoto(0); setError(""); setLoadError("");
+    setListing(null); setSaved(false); setExistingViewing(null); setUserId(null); setRole(null); setAuthReady(false); setActivePhoto(0); setError(""); setLoadError("");
     async function load() {
       if (!supabase || !id) { setLoadError("roomDetails.missingListingError"); return; }
       try {
@@ -50,8 +53,11 @@ function RoomDetails() {
           const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
           if (!active) return;
           setRole(profile?.role ?? "unknown");
-          const { data: savedListing } = await supabase.from("saved_listings").select("listing_id").eq("listing_id", id).eq("student_id", user.id).maybeSingle();
-          if (active) setSaved(Boolean(savedListing));
+          const [{ data: savedListing }, current] = await Promise.all([
+            supabase.from("saved_listings").select("listing_id").eq("listing_id", id).eq("student_id", user.id).maybeSingle(),
+            profile?.role === "student" ? findActiveViewing(supabase, id, user.id) : null,
+          ]);
+          if (active) { setSaved(Boolean(savedListing)); setExistingViewing(current); }
         }
         if (active) setAuthReady(true);
       } catch (cause) { if (active) setError(cause.message); }
@@ -87,6 +93,8 @@ function RoomDetails() {
     const strip = carousel.current;
     if (strip) strip.scrollTo({ left: index * strip.clientWidth, behavior: "smooth" });
   }
+  const requestHref = existingViewing ? activeViewingHref(existingViewing) : `/request-viewing?listing=${encodeURIComponent(id)}`;
+  const requestLabel = !existingViewing ? t("roomDetails.requestViewing") : existingViewing.status === "accepted" ? t("requestViewing.openChat") : t("roomDetails.viewingRequested");
   const canRequest = authReady && !isOwner && role !== "admin" && (!userId || role === "student");
 
   // Mobile keeps the price and main action in a bar above the bottom navigation.
@@ -139,7 +147,7 @@ function RoomDetails() {
             <Link href={`/listings/${id}/edit`} className={`w-full min-h-12 ${primaryButtonClassName}`}>{t("roomDetails.editDetails")}</Link>
             <Link href="/landlord-appointments" className={`w-full ${quietButtonClassName}`}>{t("roomDetails.manageViewingRequests")}</Link>
           </div> : role === "admin" ? <Link href="/manage-listings" className={`w-full min-h-12 ${primaryButtonClassName}`}>{t("roomDetails.manageListings")}</Link> : !userId || role === "student" ? <div className="hidden md:block">
-            <Link href={`/request-viewing?listing=${encodeURIComponent(id)}`} className={`w-full min-h-12 ${primaryButtonClassName}`}>{t("roomDetails.requestViewing")}</Link>
+            <Link href={requestHref} className={`w-full min-h-12 ${primaryButtonClassName}`}>{requestLabel}</Link>
             <button type="button" onClick={toggleSaved} disabled={saving} aria-pressed={saved} className={`mt-3 w-full ${quietButtonClassName}`}><span>{saving ? t("roomDetails.saving") : saved ? t("roomDetails.savedToHomes") : t("roomDetails.saveThisHome")}</span></button>
           </div> : <p className="text-sm text-muted">{t("roomDetails.studentOnly")}</p>}
         </aside>
@@ -154,7 +162,7 @@ function RoomDetails() {
           <button type="button" onClick={toggleSaved} disabled={saving} aria-pressed={saved} aria-label={saved ? t("roomDetails.savedToHomes") : t("roomDetails.saveThisHome")} className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-ink hover:bg-line focus-visible:outline-2 focus-visible:outline-ink disabled:opacity-50">
             <svg viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" className="size-5" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>
           </button>
-          <Link href={`/request-viewing?listing=${encodeURIComponent(id)}`} className={`min-h-12 shrink-0 ${primaryButtonClassName}`}>{t("roomDetails.requestViewing")}</Link>
+          <Link href={requestHref} className={`min-h-12 shrink-0 ${primaryButtonClassName}`}>{requestLabel}</Link>
         </div>
       </div>}
     </>}
