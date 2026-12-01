@@ -6,7 +6,7 @@
 //   - Same-origin icons, brand and image assets: stale-while-revalidate.
 //   - API routes, Supabase, Google Maps and other cross-origin requests: untouched.
 
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `hf-static-${VERSION}`;
 const ASSET_CACHE = `hf-assets-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
