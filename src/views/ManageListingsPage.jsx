@@ -9,6 +9,7 @@ import { useAdmin } from "../lib/useAdmin";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { publicPageClassName, publicPageHeadingClassName } from "../components/layoutStyles";
 import { deleteListingWithPhotos } from "../lib/listingPhotos";
+import { playSound } from "../lib/sounds";
 export default function ManageListingsPage() {
   const { t, locale } = useLocale();
   const admin = useAdmin();
@@ -31,6 +32,7 @@ export default function ManageListingsPage() {
     try {
       const { error } = await supabase.from("listing_reviews").upsert({ listing_id: id, status, reviewed_at: new Date().toISOString() });
       if (error) throw error;
+      playSound(status === "approved" ? "success" : "decline");
       await loadReviews();
     } catch (cause) { setError(cause.message); }
     finally { setReviewBusy(null); }

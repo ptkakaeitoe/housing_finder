@@ -9,6 +9,7 @@ import { authSubmitClassName } from "./authStyles";
 import { requireSupabase } from "../lib/supabase";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { isValidPhone, normalizePhone } from "../lib/phone";
+import { playSound } from "../lib/sounds";
 
 export default function RegisterPage() {
   const { t } = useLocale();
@@ -44,6 +45,7 @@ export default function RegisterPage() {
         options: { data: { full_name: form.get("fullName"), role: form.get("role"), phone: normalizePhone(form.get("phone")) } },
       });
       if (authError) throw authError;
+      playSound("success");
       if (data.session) router.push(form.get("role") === "landlord" ? "/landlord" : "/");
       else setMessage(t("auth.accountCreatedCheckEmail"));
     } catch (cause) {

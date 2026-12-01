@@ -7,6 +7,7 @@ import { supabase, requireSupabase } from "../lib/supabase";
 import { publicPageClassName, publicPageHeadingClassName } from "../components/layoutStyles";
 import LandlordVerificationSection from "../components/LandlordVerificationSection";
 import NotificationSettings from "../components/NotificationSettings";
+import SoundSettings from "../components/SoundSettings";
 import { removePushOnSignOut } from "../lib/push";
 import { Picker } from "../components/Picker";
 import Avatar from "../components/Avatar";
@@ -142,6 +143,7 @@ export default function ProfilePage() {
               <div className="shrink-0"><Picker heading={t("profile.language")} value={locale} onChange={setLocale} items={languageItems} placeholder={LOCALE_LABELS.en} variant="plain" panelWidth="12rem" /></div>
             </div>
             {profileLoaded && <NotificationSettings />}
+            <SoundSettings />
           </div>
         </section>
         <div className="pt-2">

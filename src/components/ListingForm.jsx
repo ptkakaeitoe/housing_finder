@@ -11,6 +11,7 @@ import { universities, nearestUniversity } from "../lib/universities";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { publicPageClassName, publicPageHeadingClassName } from "./layoutStyles";
 import { inputClassName, selectClassName, fieldLabelClassName, primaryButtonClassName, quietButtonClassName } from "./uiStyles";
+import { playSound } from "../lib/sounds";
 
 const inputClass = `mt-2 ${inputClassName}`;
 const selectClass = `mt-2 ${selectClassName}`;
@@ -118,6 +119,7 @@ export default function ListingForm({ edit = false }) {
       const removed = listingPhotos(listing ?? {}).filter(path => !paths.includes(path));
       if (removed.length) await client.storage.from("listing-images").remove(removed);
       await translateListing(client, saved.id);
+      playSound("success");
       router.push("/listings"); router.refresh();
     } catch (cause) {
       if (!committed && uploaded.length) await supabase.storage.from("listing-images").remove(uploaded);

@@ -51,6 +51,21 @@ async function resolveEvent(db, event, id, caller) {
     };
   }
 
+  if (event === 'message') {
+    const { data: message } = await db.from('viewing_messages')
+      .select('id,sender_id,body,request_id,viewing_requests(student_id,listings(landlord_id))').eq('id', id).maybeSingle();
+    const request = message?.viewing_requests;
+    if (!message || !request || message.sender_id !== caller.user.id) return null;
+    const recipient = message.sender_id === request.student_id ? request.listings?.landlord_id : request.student_id;
+    if (!recipient) return null;
+    const { data: sender } = await db.from('profiles').select('full_name').eq('id', message.sender_id).maybeSingle();
+    const preview = message.body.length > 140 ? `${message.body.slice(0, 137)}…` : message.body;
+    return {
+      recipient, state: 'sent', url: `/viewings/${message.request_id}/chat`, tag: `chat-${message.request_id}`,
+      message: (locale) => ({ title: text(locale, 'messageTitle', { name: sender?.full_name || text(locale, 'someone') }), body: preview }),
+    };
+  }
+
   if (event === 'verification_reviewed') {
     if (caller.profile.role !== 'admin') return null;
     const { data: verification } = await db.from('verification_requests').select('id,landlord_id,status').eq('id', id).maybeSingle();

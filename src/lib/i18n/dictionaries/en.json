@@ -476,7 +476,8 @@
     "enterFullNameError": "Enter your full name.",
     "nameUpdated": "Your name has been updated.",
     "detailsUpdated": "Your details have been updated.",
-    "phoneMissing": "Not added"
+    "phoneMissing": "Not added",
+    "sounds": "Sounds"
   },
   "listingForm": {
     "editHeading": "Edit your listing",
@@ -719,7 +720,9 @@
     "verificationApprovedTitle": "You're verified",
     "verificationApprovedBody": "Your identity verification was approved. Your listings now show the verified badge.",
     "verificationRejectedTitle": "Verification not approved",
-    "verificationRejectedBody": "Your identity verification wasn't approved. You can submit a new request from your profile."
+    "verificationRejectedBody": "Your identity verification wasn't approved. You can submit a new request from your profile.",
+    "messageTitle": "New message from {{name}}",
+    "someone": "Someone"
   },
   "notifications": {
     "heading": "Notifications",
@@ -728,5 +731,18 @@
     "denied": "Blocked in your browser settings.",
     "error": "Couldn't change notification settings. Try again.",
     "devOnly": "Available in the deployed app."
+  },
+  "chat": {
+    "messageLandlord": "Message landlord",
+    "messageStudent": "Message student",
+    "back": "Back to viewings",
+    "messages": "Messages",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "empty": "Say hello and arrange the details of your viewing.",
+    "notAccepted": "Messaging opens once the landlord accepts this viewing.",
+    "unavailable": "This conversation isn't available.",
+    "sendError": "Message not sent. Try again.",
+    "someone": "Someone"
   }
 }

@@ -13,6 +13,7 @@ import { VerifiedListingBadge } from "../components/VerifiedListingBadge";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { filterQueryFrom, withQuery } from "../lib/useListingFilters";
 import { loginHref } from "../lib/loginRedirect";
+import { playSound } from "../lib/sounds";
 
 function RoomDetails() {
   const { id } = useParams();
@@ -67,6 +68,7 @@ function RoomDetails() {
       const query = saved ? supabase.from("saved_listings").delete().eq("listing_id", id).eq("student_id", userId) : supabase.from("saved_listings").insert({ listing_id: id, student_id: userId });
       const { error: saveError } = await query;
       if (saveError) throw saveError;
+      if (!saved) playSound("save");
       setSaved(!saved);
     } catch (cause) { setError(cause.message); }
     finally { setSaving(false); }

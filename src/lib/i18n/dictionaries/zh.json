@@ -472,7 +472,8 @@
     "enterFullNameError": "请输入您的全名。",
     "nameUpdated": "您的姓名已更新。",
     "detailsUpdated": "你的资料已更新。",
-    "phoneMissing": "未添加"
+    "phoneMissing": "未添加",
+    "sounds": "提示音"
   },
   "listingForm": {
     "editHeading": "编辑您的列表",
@@ -719,7 +720,9 @@
     "verificationApprovedTitle": "你已通过验证",
     "verificationApprovedBody": "你的身份验证已通过，你的房源现在会显示认证标志。",
     "verificationRejectedTitle": "验证未通过",
-    "verificationRejectedBody": "你的身份验证未通过。你可以在个人资料中重新提交申请。"
+    "verificationRejectedBody": "你的身份验证未通过。你可以在个人资料中重新提交申请。",
+    "messageTitle": "来自 {{name}} 的新消息",
+    "someone": "某人"
   },
   "notifications": {
     "heading": "通知",
@@ -728,5 +731,18 @@
     "denied": "已在浏览器设置中被阻止。",
     "error": "无法更改通知设置，请重试。",
     "devOnly": "在已部署的应用中可用。"
+  },
+  "chat": {
+    "messageLandlord": "联系房东",
+    "messageStudent": "联系学生",
+    "back": "返回看房预约",
+    "messages": "消息",
+    "placeholder": "输入消息",
+    "send": "发送",
+    "empty": "打个招呼，商量看房的细节吧。",
+    "notAccepted": "房东接受此看房预约后即可发送消息。",
+    "unavailable": "无法查看此对话。",
+    "sendError": "消息未发送，请重试。",
+    "someone": "某人"
   }
 }

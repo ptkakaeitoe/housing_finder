@@ -6,6 +6,9 @@ import { publicPageClassName, publicPageHeadingClassName } from "../components/l
 import { supabase } from "../lib/supabase";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { notify } from "../lib/push";
+import Link from "next/link";
+import { ChatIcon } from "../components/ChatIcon";
+import { playSound } from "../lib/sounds";
 
 export default function LandlordAppointmentsPage() {
   const { t } = useLocale();
@@ -33,7 +36,7 @@ export default function LandlordAppointmentsPage() {
     setBusyId(id); setError("");
     try {
       const { error: updateError } = await supabase.rpc("set_viewing_status", { request_id: id, next_status: status });
-      if (updateError) setError(updateError.message); else { notify("viewing_status", id); window.dispatchEvent(new Event("viewing-requests-changed")); await refresh(); }
+      if (updateError) setError(updateError.message); else { playSound(status === "accepted" ? "success" : "decline"); notify("viewing_status", id); window.dispatchEvent(new Event("viewing-requests-changed")); await refresh(); }
     } finally { setBusyId(null); }
   }
   return <main className={publicPageClassName}>
@@ -45,6 +48,7 @@ export default function LandlordAppointmentsPage() {
         <button type="button" disabled={busyId !== null} onClick={() => setStatus(request.id, "accepted")} className={primaryButtonClassName}>{t("landlordAppointments.accept")}</button>
         <button type="button" disabled={busyId !== null} onClick={() => setStatus(request.id, "declined")} className={secondaryButtonClassName}>{t("landlordAppointments.decline")}</button>
       </div>}
+      {request.status === "accepted" && <Link href={`/viewings/${request.id}/chat`} className={`w-full ${secondaryButtonClassName}`}><ChatIcon />{t("chat.messageStudent")}</Link>}
     </ViewingRequestCard>)}</div>
     : !error && <p role="status" className="mt-10 py-10 text-base text-muted">{t("landlordAppointments.noneYet")}</p>}
   </main>;

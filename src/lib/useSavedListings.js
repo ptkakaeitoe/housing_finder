@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
+import { playSound } from "./sounds";
 
 // Tracks the current student's saved listing ids so cards can show a filled
 // heart without each one querying Supabase separately. Reloads when the
@@ -64,6 +65,7 @@ export function useSavedListings() {
       ? supabase.from("saved_listings").delete().eq("listing_id", listingId).eq("student_id", userId)
       : supabase.from("saved_listings").insert({ listing_id: listingId, student_id: userId });
     const { error: saveError } = await query;
+    if (!saveError && !wasSaved) playSound("save");
     if (saveError) {
       setError(saveError.message);
       setSavedIds((prev) => {

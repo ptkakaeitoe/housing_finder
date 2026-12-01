@@ -10,6 +10,7 @@ import { getLocalizedTitle } from "../lib/listingFields";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { loginHref } from "../lib/loginRedirect";
 import { notify } from "../lib/push";
+import { playSound } from "../lib/sounds";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -74,6 +75,7 @@ function RequestForm() {
       if (saveError?.code === "23505") throw new Error(t("requestViewing.alreadyPending"));
       if (saveError) throw saveError;
       notify("viewing_requested", created.id);
+      playSound("success");
       // Keep the button disabled while navigating away.
       router.push("/appointments");
       return;

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase, requireSupabase } from "../lib/supabase";
 import { useLocale } from "../lib/i18n/LocaleContext";
 import { primaryButtonClassName, statusBadgeClassName } from "./uiStyles";
+import { playSound } from "../lib/sounds";
 
 export default function LandlordVerificationSection() {
   const { t } = useLocale();
@@ -50,6 +51,7 @@ export default function LandlordVerificationSection() {
         await client.storage.from("verification-documents").remove([path]);
         throw saveError.code === "23505" ? new Error(t("verification.alreadyPending")) : saveError;
       }
+      playSound("success");
       formElement.reset(); setFile(null); refresh();
     } catch (cause) { setError(cause.message); } finally { setBusy(false); }
   }
