@@ -7,7 +7,7 @@
 //   - API routes, Supabase, Google Maps and other cross-origin requests: untouched.
 //   - Push: shows notifications sent by /api/notify and opens their page when tapped.
 
-const VERSION = "v4";
+const VERSION = "v5";
 const STATIC_CACHE = `hf-static-${VERSION}`;
 const ASSET_CACHE = `hf-assets-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
@@ -16,6 +16,7 @@ const PRECACHE = [
   OFFLINE_URL,
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/badge-96.png",
   "/brand/housingfinder-logo.png",
 ];
 
@@ -92,19 +93,27 @@ async function staleWhileRevalidate(request, cacheName) {
   return cached || network;
 }
 
+// Unread count shown on the installed app's icon; the open app clears it.
+let unread = 0;
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "clear-badge") unread = 0;
+});
+
 // Payload from /api/notify: { title, body, url, tag }.
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data?.text() }; }
-  event.waitUntil(
+  unread += 1;
+  event.waitUntil(Promise.all([
+    self.navigator.setAppBadge?.(unread).catch(() => {}),
     self.registration.showNotification(data.title || "HousingFinder", {
       body: data.body || "",
       tag: data.tag,
       icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
+      badge: "/icons/badge-96.png",
       data: { url: typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/" },
     }),
-  );
+  ]));
 });
 
 // Focus an open HousingFinder window on the notification's page, or open a new one.

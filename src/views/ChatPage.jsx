@@ -27,38 +27,68 @@ export default function ChatPage() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const listEnd = useRef(null);
+  const sendMerge = useRef(() => {});
 
   useEffect(() => {
     if (!supabase || !id) return;
     let active = true;
     let channel;
+    let me = null;
+    const known = new Set();
+    // Adds messages not already shown; plays the arrival sound for the other person's.
+    function merge(incoming, { announce = false } = {}) {
+      const fresh = incoming.filter((message) => !known.has(message.id));
+      if (!fresh.length) return;
+      fresh.forEach((message) => known.add(message.id));
+      if (announce && fresh.some((message) => message.sender_id !== me)) playSound("receive");
+      setMessages((current) => [...current, ...fresh].sort((a, b) => a.created_at.localeCompare(b.created_at)));
+    }
+    async function loadRequest() {
+      const { data } = await supabase.from("viewing_requests").select("id,status,preferred_at,student_id,listings(id,title,title_th,title_my,title_zh)").eq("id", id).maybeSingle();
+      return data;
+    }
+    // When the installed app comes back from the background or the network returns, the live
+    // connection may have missed messages, so fetch anything new and the latest status.
+    async function catchUp() {
+      if (!active || document.visibilityState !== "visible") return;
+      const [latest, { data }] = await Promise.all([
+        loadRequest(),
+        supabase.from("viewing_messages").select("id,sender_id,body,created_at").eq("request_id", id).order("created_at").limit(500),
+      ]);
+      if (!active) return;
+      if (latest) setRequest(latest);
+      merge(data ?? [], { announce: true });
+    }
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!active) return;
       if (!user) { setState("signed-out"); return; }
+      me = user.id;
       setUserId(user.id);
-      const [requestResult, partnerResult, messageResult] = await Promise.all([
-        supabase.from("viewing_requests").select("id,status,preferred_at,student_id,listings(id,title,title_th,title_my,title_zh)").eq("id", id).maybeSingle(),
+      const [requestData, partnerResult, messageResult] = await Promise.all([
+        loadRequest(),
         supabase.rpc("viewing_chat_partner", { request: id }),
         supabase.from("viewing_messages").select("id,sender_id,body,created_at").eq("request_id", id).order("created_at").limit(500),
       ]);
       if (!active) return;
-      if (!requestResult.data || partnerResult.error || !partnerResult.data?.length) { setState("unavailable"); return; }
-      setRequest(requestResult.data);
+      if (!requestData || partnerResult.error || !partnerResult.data?.length) { setState("unavailable"); return; }
+      setRequest(requestData);
       setPartner(partnerResult.data[0]);
-      setMessages(messageResult.data ?? []);
+      merge(messageResult.data ?? []);
       setState("ready");
       channel = supabase.channel(`chat-${id}`)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "viewing_messages", filter: `request_id=eq.${id}` }, ({ new: message }) => {
-          setMessages((current) => {
-            if (current.some((item) => item.id === message.id)) return current;
-            if (message.sender_id !== user.id) playSound("receive");
-            return [...current, message];
-          });
-        })
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "viewing_messages", filter: `request_id=eq.${id}` }, ({ new: message }) => merge([message], { announce: document.visibilityState === "visible" }))
         .subscribe();
     })();
-    return () => { active = false; if (channel) supabase.removeChannel(channel); };
+    document.addEventListener("visibilitychange", catchUp);
+    window.addEventListener("online", catchUp);
+    sendMerge.current = (message) => merge([message]);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", catchUp);
+      window.removeEventListener("online", catchUp);
+      if (channel) supabase.removeChannel(channel);
+    };
   }, [id]);
 
   useEffect(() => { listEnd.current?.scrollIntoView({ block: "end" }); }, [messages.length, state]);
@@ -72,7 +102,7 @@ export default function ChatPage() {
     setSending(false);
     if (sendError) { setError(t("chat.sendError")); return; }
     setDraft("");
-    setMessages((current) => current.some((item) => item.id === data.id) ? current : [...current, data]);
+    sendMerge.current(data);
     playSound("send");
     notify("message", data.id);
   }
