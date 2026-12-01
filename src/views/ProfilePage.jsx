@@ -99,7 +99,7 @@ export default function ProfilePage() {
       <Link href="/login" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-ink px-6 text-sm font-medium text-canvas hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">{t("common.signIn")}</Link>
     </section> : <section aria-label={t("profile.accountDetailsAria")} className="mt-8 grid min-w-0 gap-8 sm:mt-10 lg:max-w-5xl lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-16">
       <div className="flex min-w-0 items-center gap-4 self-start lg:flex-col lg:items-start lg:gap-5">
-        <Avatar className="size-14 sm:size-16" />
+        <Avatar seed={user.id} className="size-14 sm:size-16" />
         <div className="min-w-0">
           <h2 className="text-lg font-semibold leading-7 break-words">{savedName || t("profile.yourProfileFallback")}</h2>
           <p className="mt-1 text-sm leading-5 text-muted">{role ? t(`common.role.${role}`) : t("profile.unavailable")}</p>

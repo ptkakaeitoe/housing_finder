@@ -75,7 +75,7 @@ export default function UsersPage() {
     {admin && !loading && <ul className="mt-8 space-y-2">
       {users.length === 0 && !error && <li className="py-6 text-sm text-muted">{t("users.noneYet")}</li>}
       {users.map(user => <li key={user.id} className="flex min-w-0 flex-wrap items-start gap-3 py-4 sm:gap-4">
-        <Avatar className="size-10" />
+        <Avatar seed={user.id} className="size-10" />
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold leading-6 break-words">{user.full_name || t("users.unnamedUser")}</h2>
           <p className="mt-1 text-xs leading-5 text-muted">{t("users.joined", { date: new Date(user.created_at).toLocaleDateString() })}</p>

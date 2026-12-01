@@ -145,7 +145,7 @@ export default function Navbar() {
             {accountRole && account[accountRole] ? (
               <Link href={account[accountRole].href} aria-label={t("common.account")} onClick={closeMenu}
                 className={`ml-2 ${accountRole === "admin" ? "inline-flex" : "hidden md:inline-flex"} size-11 items-center justify-center rounded-full transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`}>
-                <Avatar className="size-10" />
+                <Avatar seed={userId ?? undefined} className="size-10" />
               </Link>
             ) : (
               <Link href="/login" onClick={closeMenu} className="ml-3 hidden min-h-11 items-center gap-3 rounded-md bg-ink px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-85 md:inline-flex">
