@@ -66,8 +66,3 @@ export function notify(event, id) {
     .then((headers) => fetch("/api/notify", { method: "POST", headers, body: JSON.stringify({ event, id }) }))
     .catch((error) => console.warn("Notification not sent:", error.message));
 }
-
-export async function sendTestNotification() {
-  const response = await fetch("/api/notify", { method: "POST", headers: await authHeaders(), body: JSON.stringify({ event: "test" }) });
-  if (!response.ok) throw new Error("send-failed");
-}

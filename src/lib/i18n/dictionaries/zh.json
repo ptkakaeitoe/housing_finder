@@ -457,7 +457,7 @@
     "enterFullNameError": "请输入您的全名。",
     "nameUpdated": "您的姓名已更新。",
     "detailsUpdated": "你的资料已更新。",
-    "phoneMissing": "尚未添加。选择“编辑”即可添加。"
+    "phoneMissing": "未添加"
   },
   "listingForm": {
     "editHeading": "编辑您的列表",
@@ -708,16 +708,10 @@
   },
   "notifications": {
     "heading": "通知",
-    "description": "当有看房预约或预约得到回复，或你的身份验证被审核时，在此设备上接收通知。",
-    "enable": "开启通知",
-    "disable": "关闭",
-    "enabled": "此设备已开启通知。",
-    "sendTest": "发送测试通知",
-    "testSent": "已发送，几秒内应该就会收到。",
-    "unsupported": "此浏览器不支持通知。",
-    "iosInstall": "在 iPhone 上，请先将 HousingFinder 添加到主屏幕（分享 → 添加到主屏幕），然后从主屏幕打开并开启通知。",
-    "denied": "此网站的通知已被阻止。请在浏览器设置中允许后重试。",
+    "unsupported": "此浏览器不支持。",
+    "iosInstall": "将 HousingFinder 添加到主屏幕后即可开启。",
+    "denied": "已在浏览器设置中被阻止。",
     "error": "无法更改通知设置，请重试。",
-    "devOnly": "通知仅在已安装或已部署的应用中可用，开发模式下不可用。"
+    "devOnly": "在已部署的应用中可用。"
   }
 }

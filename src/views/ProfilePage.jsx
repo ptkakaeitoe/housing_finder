@@ -114,21 +114,19 @@ export default function ProfilePage() {
               {t("profile.edit")}
             </button>}
           </div>
-          <div className="mt-5">
+          <div className={editingName ? "mt-5" : "mt-2"}>
             {editingName ? <>
               <label htmlFor="profile-name" className="mb-2 block text-xs font-medium text-muted">{t("profile.fullName")}</label>
               <input id="profile-name" autoFocus name="fullName" autoComplete="name" required disabled={!profileLoaded || Boolean(busy)} value={name} onChange={(event) => { setName(event.target.value); setMessage(""); }} className="min-h-12 w-full min-w-0 rounded-md border border-line bg-transparent px-3 py-2.5 text-left text-base text-ink transition-colors outline-none focus:border-ink focus:ring-1 focus:ring-ink disabled:opacity-60" />
               <label htmlFor="profile-phone" className="mt-5 mb-2 block text-xs font-medium text-muted">{t("auth.phoneNumber")}</label>
               <input id="profile-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder={t("auth.phonePlaceholder")} disabled={!profileLoaded || Boolean(busy)} value={phone} onChange={(event) => { setPhone(event.target.value); setMessage(""); }} className="min-h-12 w-full min-w-0 rounded-md border border-line bg-transparent px-3 py-2.5 text-left text-base text-ink transition-colors outline-none focus:border-ink focus:ring-1 focus:ring-ink disabled:opacity-60" />
-            </> : <dl className="grid min-w-0 gap-5 sm:grid-cols-2">
-              <div className="min-w-0"><dt className="text-xs font-medium text-muted">{t("profile.fullName")}</dt><dd className="mt-2 text-sm leading-6 break-words">{savedName || t("common.notSpecified")}</dd></div>
-              <div className="min-w-0"><dt className="text-xs font-medium text-muted">{t("auth.phoneNumber")}</dt><dd className="mt-2 text-sm leading-6 tabular-nums">{savedPhone || t("profile.phoneMissing")}</dd></div>
+            </> : <dl className="divide-y divide-line">
+              <DetailRow label={t("profile.fullName")}>{savedName || t("common.notSpecified")}</DetailRow>
+              <DetailRow label={t("auth.phoneNumber")} muted={!savedPhone}><span className="tabular-nums">{savedPhone || t("profile.phoneMissing")}</span></DetailRow>
             </dl>}
           </div>
-          <dl className="mt-5 grid min-w-0 gap-5 sm:grid-cols-2">
-            <div className="min-w-0"><dt className="text-xs font-medium text-muted">{t("auth.emailAddress")}</dt><dd className="mt-2 text-sm leading-6 [overflow-wrap:anywhere]">{user.email}</dd></div>
-            <div className="min-w-0"><dt className="text-xs font-medium text-muted">{t("profile.accountType")}</dt><dd className="mt-2 text-sm leading-6">{role ? t(`common.role.${role}`) : t("profile.unavailable")}</dd></div>
-          </dl>
+          {/* The account type already shows under the name, so only the email is listed here. */}
+          <dl className={editingName ? "mt-5" : "border-t border-line"}><DetailRow label={t("auth.emailAddress")}>{user.email}</DetailRow></dl>
           {editingName && <div className="mt-6 flex flex-wrap items-center gap-2">
             <button type="submit" disabled={!profileLoaded || !changed || !name.trim() || !phone.trim() || Boolean(busy)} className="min-h-12 rounded-lg bg-ink px-5 py-2 text-sm font-medium text-canvas enabled:hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40">{busy === "save" ? t("profile.saving") : t("profile.saveChanges")}</button>
             <button type="button" disabled={Boolean(busy)} onClick={() => { setName(savedName); setPhone(savedPhone); setEditingName(false); setError(""); setMessage(""); }} className="min-h-12 rounded-lg px-4 text-sm font-medium text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-ink disabled:opacity-50">{t("profile.cancel")}</button>
@@ -136,12 +134,14 @@ export default function ProfilePage() {
           <p role="status" className={message ? "mt-4 text-sm leading-6 text-muted" : "sr-only"}>{message}</p>
         </form>
         {profileLoaded && role === "landlord" && <LandlordVerificationSection />}
-        {profileLoaded && <NotificationSettings />}
         <section aria-labelledby="profile-preferences-heading" className="pt-2 pb-6">
           <h2 id="profile-preferences-heading" className="text-base font-semibold">{t("profile.preferences")}</h2>
-          <div className="mt-5 w-full max-w-xs">
-            <span className="mb-2 block text-xs font-medium text-muted">{t("profile.language")}</span>
-            <Picker heading={t("profile.language")} value={locale} onChange={setLocale} items={languageItems} placeholder={LOCALE_LABELS.en} variant="plain" panelWidth="14rem" />
+          <div className="mt-2 divide-y divide-line">
+            <div className="flex min-h-14 items-center justify-between gap-4">
+              <span className="text-sm text-ink">{t("profile.language")}</span>
+              <div className="shrink-0"><Picker heading={t("profile.language")} value={locale} onChange={setLocale} items={languageItems} placeholder={LOCALE_LABELS.en} variant="plain" panelWidth="12rem" /></div>
+            </div>
+            {profileLoaded && <NotificationSettings />}
           </div>
         </section>
         <div className="pt-2">
@@ -153,4 +153,12 @@ export default function ProfilePage() {
       </div>
     </section>}
   </main>;
+}
+
+// One label/value line in the profile's details list.
+function DetailRow({ label, muted = false, children }) {
+  return <div className="flex min-h-14 min-w-0 items-center justify-between gap-4 py-2">
+    <dt className="shrink-0 text-sm text-muted">{label}</dt>
+    <dd className={`min-w-0 text-right text-sm leading-6 [overflow-wrap:anywhere] ${muted ? "text-muted" : "text-ink"}`}>{children}</dd>
+  </div>;
 }

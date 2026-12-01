@@ -461,7 +461,7 @@
     "enterFullNameError": "Enter your full name.",
     "nameUpdated": "Your name has been updated.",
     "detailsUpdated": "Your details have been updated.",
-    "phoneMissing": "Not added yet. Select Edit to add it."
+    "phoneMissing": "Not added"
   },
   "listingForm": {
     "editHeading": "Edit your listing",
@@ -708,16 +708,10 @@
   },
   "notifications": {
     "heading": "Notifications",
-    "description": "Get notified on this device when a viewing is requested or answered, or your verification is reviewed.",
-    "enable": "Turn on notifications",
-    "disable": "Turn off",
-    "enabled": "Notifications are on for this device.",
-    "sendTest": "Send a test",
-    "testSent": "Test sent. It should arrive in a few seconds.",
-    "unsupported": "This browser doesn't support notifications.",
-    "iosInstall": "On iPhone, add HousingFinder to your Home Screen first (Share → Add to Home Screen), then open it from there to turn on notifications.",
-    "denied": "Notifications are blocked for this site. Allow them in your browser settings, then try again.",
+    "unsupported": "Not supported in this browser.",
+    "iosInstall": "Add HousingFinder to your Home Screen to turn this on.",
+    "denied": "Blocked in your browser settings.",
     "error": "Couldn't change notification settings. Try again.",
-    "devOnly": "Notifications work in the installed or deployed app, not in development mode."
+    "devOnly": "Available in the deployed app."
   }
 }

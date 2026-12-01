@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useLocale } from "../lib/i18n/LocaleContext";
-import { currentSubscription, disablePush, enablePush, pushSupport, sendTestNotification } from "../lib/push";
-import { primaryButtonClassName, quietButtonClassName, secondaryButtonClassName } from "./uiStyles";
+import { currentSubscription, disablePush, enablePush, pushSupport } from "../lib/push";
 
-// Profile section to turn push notifications on or off for this device.
+// Profile settings row: a switch that turns push notifications on or off for this device.
+// A short note appears only when the switch can't work here (blocked, iPhone not installed).
 export default function NotificationSettings() {
   const { t, locale } = useLocale();
+  const labelId = useId();
   const [support, setSupport] = useState("checking");
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -24,32 +24,29 @@ export default function NotificationSettings() {
     });
   }, []);
 
-  async function run(action) {
-    if (busy) return;
-    setBusy(true); setError(""); setMessage("");
-    try { await action(); }
-    catch (cause) {
+  async function toggle() {
+    if (busy || support !== "supported") return;
+    setBusy(true); setError("");
+    try {
+      if (enabled) { await disablePush(); setEnabled(false); }
+      else { await enablePush(locale); setEnabled(true); }
+    } catch (cause) {
       if (cause.message === "denied") setSupport("denied");
       else if (cause.message !== "dismissed") setError(t("notifications.error"));
     } finally { setBusy(false); }
   }
 
   const note = { "ios-install": "notifications.iosInstall", unsupported: "notifications.unsupported", denied: "notifications.denied", dev: "notifications.devOnly" }[support];
-  return <section aria-labelledby="notifications-heading" className="pt-2 pb-6">
-    <h2 id="notifications-heading" className="text-base font-semibold">{t("notifications.heading")}</h2>
-    <p className="mt-2 max-w-xl text-sm leading-6 text-muted">{t("notifications.description")}</p>
-    {note ? <p className="mt-4 max-w-xl text-sm leading-6 text-muted">{t(note)}</p>
-    : support === "supported" && <div className="mt-4 flex flex-wrap items-center gap-2">
-      {enabled ? <>
-        <p className="mr-2 inline-flex items-center gap-2 text-sm font-medium text-ink">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
-          {t("notifications.enabled")}
-        </p>
-        <button type="button" disabled={busy} onClick={() => run(async () => { await sendTestNotification(); setMessage(t("notifications.testSent")); })} className={secondaryButtonClassName}>{t("notifications.sendTest")}</button>
-        <button type="button" disabled={busy} onClick={() => run(async () => { await disablePush(); setEnabled(false); })} className={quietButtonClassName}>{t("notifications.disable")}</button>
-      </> : <button type="button" disabled={busy} onClick={() => run(async () => { await enablePush(locale); setEnabled(true); })} className={primaryButtonClassName}>{t("notifications.enable")}</button>}
-    </div>}
-    <p role="status" className={message ? "mt-3 text-sm text-muted" : "sr-only"}>{message}</p>
-    {error && <p role="alert" className="mt-3 text-sm text-accent">{error}</p>}
-  </section>;
+  const on = enabled && support === "supported";
+  return <div className="py-2">
+    <div className="flex min-h-10 items-center justify-between gap-4">
+      <span id={labelId} className="text-sm text-ink">{t("notifications.heading")}</span>
+      <button type="button" role="switch" aria-checked={on} aria-labelledby={labelId} aria-busy={busy || undefined} disabled={busy || support !== "supported"} onClick={toggle}
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none ${on ? "bg-ink" : "bg-line"}`}>
+        <span aria-hidden="true" className={`inline-block size-5 rounded-full bg-canvas shadow-sm transition-transform duration-200 motion-reduce:transition-none ${on ? "translate-x-6" : "translate-x-1"}`} />
+      </button>
+    </div>
+    {note && <p className="mt-1 text-xs leading-5 text-muted">{t(note)}</p>}
+    {error && <p role="alert" className="mt-1 text-xs leading-5 text-accent">{error}</p>}
+  </div>;
 }
