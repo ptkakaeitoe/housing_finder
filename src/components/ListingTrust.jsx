@@ -25,9 +25,20 @@ export default function ListingTrust({ listingId }) {
     });
     return () => { active = false; };
   }, [listingId]);
-  return <section aria-label={t("listingTrust.listedByAria")} className="py-1">
-    <p className="text-xs font-medium text-muted">{t("listingTrust.listedBy")}</p>
-    <div className="mt-3 flex items-center gap-3"><Avatar /><div className="min-w-0"><h2 className="break-words text-base font-semibold">{!info ? t("listingTrust.loadingLandlord") : info.poster?.full_name || t("listingTrust.landlordNameUnavailable")}</h2><div className="mt-1"><VerificationBadge verified={Boolean(info?.poster?.verified)}>{!info ? t("listingTrust.checkingVerification") : !info.poster ? t("listingTrust.verificationUnavailable") : info.poster.verified ? t("listingTrust.identityVerified") : t("listingTrust.identityNotVerified")}</VerificationBadge></div></div></div>
-    <div className="mt-5"><VerificationBadge verified={info?.review?.status === 'approved'}>{!info ? t("listingTrust.checkingListingReview") : info.reviewError ? t("listingTrust.listingReviewUnavailable") : info.review?.status === 'approved' ? t("listingTrust.listingVerifiedByAdmin") : info.review?.status === 'rejected' ? t("listingTrust.listingNotApproved") : t("listingTrust.listingAwaitingReview")}</VerificationBadge>{info?.review?.reviewed_at && <p className="mt-2 text-xs leading-5 text-muted">{t("listingTrust.reviewedOn", { date: new Date(info.review.reviewed_at).toLocaleDateString(INTL_LOCALES[locale] ?? locale) })}</p>}</div>
+  const reviewStatus = info?.review?.status;
+  // Placed above "About this home" so students see who they'd be renting from straight away.
+  return <section aria-label={t("listingTrust.listedByAria")} className="border-y border-line py-5">
+    <div className="flex items-center gap-4">
+      <Avatar className="size-14" />
+      <div className="min-w-0">
+        <p className="text-xs text-muted">{t("listingTrust.listedBy")}</p>
+        <h2 className="mt-0.5 break-words text-base font-semibold text-ink">{!info ? t("listingTrust.loadingLandlord") : info.poster?.full_name || t("listingTrust.landlordNameUnavailable")}</h2>
+        <div className="mt-1"><VerificationBadge verified={Boolean(info?.poster?.verified)}>{!info ? t("listingTrust.checkingVerification") : !info.poster ? t("listingTrust.verificationUnavailable") : info.poster.verified ? t("listingTrust.identityVerified") : t("listingTrust.identityNotVerified")}</VerificationBadge></div>
+      </div>
+    </div>
+    <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
+      <VerificationBadge verified={reviewStatus === "approved"}>{!info ? t("listingTrust.checkingListingReview") : info.reviewError ? t("listingTrust.listingReviewUnavailable") : reviewStatus === "approved" ? t("listingTrust.listingVerifiedByAdmin") : reviewStatus === "rejected" ? t("listingTrust.listingNotApproved") : t("listingTrust.listingAwaitingReview")}</VerificationBadge>
+      {info?.review?.reviewed_at && <span className="text-xs text-muted">· {new Date(info.review.reviewed_at).toLocaleDateString(INTL_LOCALES[locale] ?? locale, { month: "short", day: "numeric", year: "numeric" })}</span>}
+    </p>
   </section>;
 }

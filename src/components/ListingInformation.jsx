@@ -28,6 +28,8 @@ export default function ListingInformation({ listing, mapHref }) {
       <div className="min-w-0"><dt className="text-xs leading-5 text-muted">{t("roomDetails.campusDistance")}</dt><dd className="mt-1 text-sm font-medium leading-6">{nearest ? t("roomDetails.distanceKm", { distance: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(nearest.distanceKm) }) : t("common.notSpecified")}</dd></div>
     </dl>
 
+    <ListingTrust listingId={listing.id} />
+
     <section aria-labelledby="about-home">
       <h2 id="about-home" className={headingClassName}>{t("roomDetails.aboutHeading")}</h2>
       <p className="mt-3 max-w-prose text-sm leading-7 whitespace-pre-line break-words text-muted">{description || t("roomDetails.noDescription")}</p>
@@ -60,6 +62,5 @@ export default function ListingInformation({ listing, mapHref }) {
       {mapHref && <Link href={mapHref} className={`mt-3 ${publicPageLinkClassName}`}>{t("roomDetails.exploreOnMap")}</Link>}
     </section>
 
-    <ListingTrust listingId={listing.id} />
   </div>;
 }
